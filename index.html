@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Allenamento Procedure Sanitarie OSS</title>
-<meta name="claude:search" content="Un'app di allenamento per l'esame di procedure sanitarie del corso OSS. Si risponde a quiz a scelta multipla, vero o falso, si posizionano gli elettrodi dell'ECG su una sagoma, si decide se un parametro vitale è normale o da segnalare, si ordinano sintomi e interventi nelle fasi della febbre e si ripassano flashcard. Aspetto da scheda clinica bianca con accenti rosso e blu.">
+<meta name="claude:search" content="Un'app di allenamento per l'esame di procedure sanitarie del corso OSS. Ha una zona studio con la teoria divisa per argomento e tabelle dei valori. Si risponde a quiz a scelta multipla, vero o falso, si posizionano gli elettrodi dell'ECG su una sagoma, si decide se un parametro vitale è normale o da segnalare, si ordinano sintomi e interventi nelle fasi della febbre e si ripassano flashcard. Aspetto da scheda clinica bianca con accenti rosso e blu.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 <header class="top"><div class="wrap">
 <h1>Procedure sanitarie OSS: allenamento</h1>
-<p>Sei modi per ripassare tutto il programma d'esame: parametri vitali, HGT, febbre, ECG, provette, campioni e terapia.</p>
+<p>Zona studio con tutta la teoria e sette modi per metterti alla prova: parametri vitali, HGT, febbre, ECG, provette, campioni e terapia.</p>
 <div class="stats"><span>Risposte giuste oggi: <b id="sOk">0</b></span><span>Sbagliate: <b id="sKo">0</b></span><span>Precisione: <b id="sPc">–</b></span></div>
 </div>
 <svg class="trace" viewBox="0 0 1400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H180 l10 -6 l10 6 H240 l8 8 l12 -44 l12 52 l8 -16 H330 l16 -10 l16 10 H520 l10 -6 l10 6 H580 l8 8 l12 -44 l12 52 l8 -16 H670 l16 -10 l16 10 H860 l10 -6 l10 6 H920 l8 8 l12 -44 l12 52 l8 -16 H1010 l16 -10 l16 10 H1200 l10 -6 l10 6 H1260 l8 8 l12 -44 l12 52 l8 -16 H1400"/></svg>
@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 <style>
 .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin:22px 0}
+@media(max-width:600px){.modes{grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.mode{min-height:52px;padding:10px 12px}.mode b{font-size:15px}.mode span{display:none}}
 .mode{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;text-align:left;min-height:64px}
 .mode b{display:block;font-family:Archivo;font-size:17px}
 .mode span{font-size:14px;color:var(--mut)}
@@ -102,6 +103,21 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .card-in.back{background:var(--bg);border-color:var(--blue);font-size:18px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin-top:12px}
 .pair .opts{gap:6px}
+.art{margin-top:16px}
+.art h3{font-size:21px;margin:22px 0 8px;color:var(--blue)}
+.art h4{font-family:Archivo;font-size:17px;margin:16px 0 6px}
+.art p,.art li{max-width:70ch}
+.art ul,.art ol{padding-left:22px;margin:6px 0}
+.art li{margin:3px 0}
+.art strong{color:var(--ink)}
+.art .key{border-left:4px solid var(--red);background:var(--panel);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.tw{overflow-x:auto;margin:10px 0}
+.tw table{border-collapse:collapse;width:100%;font-size:15px}
+@media(max-width:600px){.tw thead{display:none}.tw tr{display:block;border-bottom:2px solid var(--line);padding:6px 0}.tw tr td{display:block;border:0;padding:3px 4px}.tw td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-weight:700}}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tw th{background:var(--panel);font-family:Archivo;font-weight:700}
+.done-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;padding-top:16px;border-top:2px solid var(--line)}
+.chip .ck{color:var(--ok);font-weight:700}
 </style>
 
 <script>
@@ -220,12 +236,101 @@ const PAR=[
 const FEB={ph:['Insorgenza','Acme febbrile','Defervescenza'],c:[['Brividi',0],['Pelle fredda e pallida',0],['Coprire con coperte',0],['Bevande calde',0],['Pelle calda e secca',1],['Viso arrossato e sete',1],['Impacchi freschi su fronte e polsi',1],['Togliere le coperte in eccesso',1],['Sudorazione profusa',2],['Cambiare biancheria e vestiti',2],['Rischio di calo di pressione',2],['Alzarsi piano: rischio cadute',2]]};
 const RESP=[['Naso','Filtra, riscalda e umidifica l\'aria'],['Laringe','Contiene le corde vocali, permette di parlare'],['Trachea','Canale che collega faringe e bronchi'],['Bronchi','Portano l\'aria ai polmoni, uno per polmone'],['Alveoli','Scambio dei gas tra aria e sangue'],['Diaframma','Muscolo principale della respirazione'],['Polmoni','Organo principale, diviso in lobi']];
 
+const tb=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${h[i].replace(/<[^>]+>/g,'').replace(/"/g,'')}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const S=[
+{k:'val',t:'Valori da sapere',q:null,h:`<div class="key">Questa tabella da sola risponde alla prima domanda aperta del fac simile. Ogni valore alterato si <strong>registra e si riferisce all'infermiere</strong>.</div>`+
+tb(['Parametro','Unità','Normale (adulto)','Alert'],[
+['PAO','mmHg','Sistolica &lt; 130, diastolica &lt; 85','&gt; 140 / &gt; 90 ipertensione; sistolica &lt; 90 ipotensione'],
+['FC','battiti/min','65 – 85','&gt; 100 tachicardia; &lt; 60 bradicardia; nessun battito = asistolia'],
+['FR','atti/min','12 – 20','&gt; 20 tachipnea; &lt; 12 bradipnea; nessun respiro &gt; 15 sec = apnea'],
+['SpO2','%','96 – 100% in aria ambiente','&lt; 95%'],
+['HGT','mg/dL','Non diabetico: digiuno &lt; 99, 2 h dal pasto &lt; 140. Diabetico: digiuno 70–130, 2 h dal pasto &lt; 160','&lt; 70 ipoglicemia: avvisa SUBITO; diabetico a digiuno &gt; 126 iperglicemia'],
+['TC','°C','Ascellare 35,5–37,0; orale 36,0–37,6; timpanica 35,6–37,4; frontale 36,1–37,3; rettale 34,4–37,8','&gt; 38,2 febbre alta; &gt; 40 iperpiressia; &lt; 35 ipotermia']])+
+`<h4>FC nelle altre età</h4>`+tb(['Età','Battiti/min'],[['Neonato','120 – 160'],['Bambino prescolare','80 – 110'],['Bambino scolare','75 – 100'],['Adolescente','60 – 90'],['Adulto','65 – 85']])},
+{k:'card',t:'Cuore, PAO e FC',q:'card',h:`<h3>Il cuore e il sangue</h3><ul>
+<li>Il cuore ha <strong>4 camere</strong>: 2 atri sopra e 2 ventricoli sotto. Il destro manda il sangue ai polmoni, il sinistro a tutto il corpo.</li>
+<li><strong>Sistole</strong> = il cuore si contrae e spinge il sangue → pressione <strong>massima</strong>. <strong>Diastole</strong> = si rilassa e si riempie → pressione <strong>minima</strong>.</li>
+<li><strong>Arterie</strong>: dal cuore ai tessuti. <strong>Vene</strong>: dai tessuti al cuore.</li>
+<li><strong>Globuli rossi</strong>: portano O2 con l'emoglobina. <strong>Globuli bianchi</strong>: difesa. <strong>Piastrine</strong>: coagulazione. <strong>Plasma</strong>: parte liquida.</li>
+<li><strong>Volemia</strong> ≈ <strong>5 litri</strong>. Meno sangue (emorragia, disidratazione) = pressione più bassa.</li>
+<li>Il battito è <strong>involontario</strong>: lo comanda il sistema di conduzione del cuore.</li></ul>
+<h3>Pressione arteriosa (PAO)</h3>
+<div class="key">PAO = <strong>gittata cardiaca × resistenze vascolari periferiche</strong></div>
+<p>La modificano: età, sesso, postura, esercizio fisico, stato psicologico, stagioni, gravidanza, obesità. Esistono anche l'<strong>ipotensione ortostatica</strong> (cala alzandosi in piedi) e l'<strong>ipertensione da camice bianco</strong> (sale per l'ansia).</p>
+<h4>Prima di misurare</h4><ul><li><strong>All'infermiere chiedi</strong>: identità del paziente, valori precedenti, posizione, orario.</li><li><strong>Al paziente chiedi</strong>: se è seduto da circa <strong>5 minuti</strong>, se ha fatto sforzi, se è agitato, se ha dolore.</li></ul>
+<h4>Come si misura (metodo indiretto)</h4><ol><li>Sfigmomanometro (aneroide o elettronico tarato) e fonendoscopio. Quello a mercurio è ritirato perché tossico.</li><li>Paziente seduto, braccio scoperto, appoggiato <strong>all'altezza del cuore</strong>.</li><li>Bracciale aderente, 2–3 cm sopra la piega del gomito.</li><li><strong>Palpatorio</strong>: senti il polso radiale mentre gonfi.</li><li><strong>Auscultatorio</strong>: fonendoscopio sull'<strong>arteria brachiale</strong>. <strong>Primo tono = sistolica, scomparsa del suono = diastolica.</strong></li><li>Registra e riferisci.</li></ol>
+<div class="key"><strong>Braccio da NON usare</strong>: flebo in corso, ferita/sutura/ustione, <strong>fistola per dialisi</strong>, <strong>plegia o paresi</strong>, <strong>mastectomia</strong> da quel lato.</div>
+<p><strong>Errori</strong>: braccio non all'altezza del cuore, bracciale messo male, perdite dello strumento (la diastolica risulta più alta), fretta, strumento difettoso.</p>
+<h3>Polso e FC</h3><ul><li>Si valutano <strong>frequenza</strong> (in 1 minuto), <strong>ritmo</strong> (ritmico o aritmico), <strong>ampiezza</strong> (debole/filiforme, pieno, ampio, alternante), <strong>simmetria</strong>.</li><li><strong>Periferico</strong>: palpato con le dita (non il pollice) su un'arteria appoggiata a un osso, es. la radiale.</li><li><strong>Apicale</strong>: fonendoscopio sulla linea emiclaveare sinistra, <strong>4°–5° spazio intercostale</strong>.</li></ul>`},
+{k:'resp',t:'Respiro, FR e SpO2',q:'resp',h:`<p>Si respira per portare <strong>O2 nel sangue</strong> (inspirazione) ed eliminare la <strong>CO2</strong> (espirazione). Lo scambio avviene negli <strong>alveoli</strong>. Il respiro è automatico: lo regolano i centri respiratori del tronco encefalico.</p>`+
+tb(['Struttura','Funzione'],[['Naso','Filtra, riscalda e umidifica l\'aria'],['Faringe','<strong>Incrocio tra vie aeree e digerenti</strong>'],['Laringe','Contiene le corde vocali, permette di parlare'],['Trachea','Collega faringe e bronchi'],['Bronchi','Portano l\'aria ai polmoni, uno per polmone'],['Alveoli','Scambio dei gas aria-sangue'],['Diaframma','Muscolo principale della respirazione'],['Polmoni','Organo principale, diviso in lobi']])+
+`<h3>Frequenza respiratoria</h3><ul><li><strong>12 – 20 atti/min</strong>. Un atto = inspirazione + espirazione.</li><li>Conta per <strong>1 minuto intero</strong> guardando il torace.</li><li><strong>Senza farlo notare</strong>: fingi di contare il polso, perché chi sa di essere osservato cambia il respiro.</li></ul>
+<div class="key">Respiro normale: <strong>non rumoroso, non faticoso, non doloroso, regolare</strong>, cute e mucose rosee.</div>
+<h3>Saturazione (SpO2)</h3><ul><li><strong>96 – 100%</strong> in aria ambiente; alert <strong>&lt; 95%</strong>. Si usa il saturimetro.</li><li>Sedi: <strong>polpastrello</strong>, <strong>lobo dell'orecchio</strong>, <strong>fronte</strong>.</li><li><strong>Non attendibile con</strong>: smalto, mani fredde, edema, movimenti, fretta nella lettura.</li></ul>
+<h4>Cosa riferire su chi respira male</h4><p>Stato di coscienza, FR e SpO2, fatica a respirare (da quando, sempre o sotto sforzo, di notte), posizione che assume, colore della pelle, rumori respiratori, tosse ed escreato, “tempo-parola” (se parla senza fermarsi), dolore, ansia, stanchezza.</p>
+<h4>In caso di tosse</h4><p>Seduto o semi-seduto, respiri profondi, tossire coprendo la bocca, bere acqua se permesso, igiene delle mani, osservare l'escreato e riferire.</p>`},
+{k:'hgt',t:'Glicemia capillare (HGT)',q:'hgt',h:`<p><strong>Glicemia</strong> = glucosio nel sangue, in <strong>mg/dL</strong>. L'<strong>insulina</strong> fa entrare il glucosio nelle cellule. Il diabete si cura con <strong>terapia, dieta, esercizio fisico e monitoraggio</strong>.</p>
+<div class="key"><strong>&lt; 70 mg/dL = ipoglicemia → avvisa SUBITO l'infermiere.</strong> Anche se il glucometro non legge (LO/HI).</div>
+<p><strong>Chi la misura</strong>: OSS, infermiere, medico, il paziente stesso, familiari o caregiver.</p>
+<p><strong>Materiale</strong>: glucometro, strisce (<strong>controlla la scadenza</strong>), pungidito (va nel <strong>contenitore per taglienti</strong>), garze o cotone non sterili, guanti non sterili.</p>
+<h4>Procedura</h4><ol><li>Igiene mani, guanti, identifica il paziente.</li><li>Fagli lavare le mani con acqua tiepida e asciugarle bene.</li><li>Inserisci la striscia.</li><li>Pungi il <strong>lato del polpastrello</strong>, cambiando dito ogni volta.</li><li>Fai uscire una goccia senza spremere forte e leggi il valore.</li><li>Tampona, butta la lancetta nei taglienti, pulisci il glucometro, registra e riferisci.</li></ol>
+<div class="key"><strong>Per far uscire il sangue</strong>: mani calde, braccio verso il basso, massaggio dalla base del dito verso la punta, lato del polpastrello.</div>`},
+{k:'tc',t:'Temperatura e febbre',q:'tc',h:`<p>L'uomo è <strong>omeotermo</strong>: tiene la temperatura costante. Il “termostato” è l'<strong>ipotalamo</strong>, che bilancia <strong>termogenesi</strong> (produzione di calore) e <strong>termodispersione</strong> (perdita di calore).</p>
+<p><strong>Termometri</strong>: digitale, a infrarossi, timpanico (quello a mercurio non si usa più).</p>
+<div class="key"><strong>Febbre alta &gt; 38,2 °C · Iperpiressia &gt; 40 °C · Ipotermia &lt; 35 °C</strong></div>
+<p><strong>Rischi della febbre</strong>: disidratazione, aumento di FC e FR, convulsioni nei bambini, confusione negli anziani, cadute.</p>
+<p><strong>Sintomi</strong>: tachicardia, tachipnea, sete e inappetenza, mal di testa e confusione, pelle calda e arrossata, poi sudore.</p>
+<h3>Le 3 fasi</h3>`+tb(['Fase','Sintomi','Cosa fa l\'OSS'],[
+['1. Insorgenza','<strong>Brividi</strong>, freddo, pelle pallida e fredda','Coprire, ambiente caldo, bevande calde, misurare la TC'],
+['2. Acme','Pelle calda e secca, viso rosso, sete, mal di testa','Togliere coperte in più, vestiti leggeri, <strong>far bere</strong>, impacchi freschi, misurare spesso'],
+['3. Defervescenza','<strong>Sudorazione profusa</strong>, stanchezza, rischio calo pressione','Asciugare, <strong>cambiare biancheria</strong>, far bere, alzarsi piano']])+
+`<h4>Tipi di febbre</h4><ul><li><strong>Continua</strong>: sempre alta, oscilla meno di 1 °C.</li><li><strong>Remittente</strong>: oscilla più di 1 °C ma non torna normale.</li><li><strong>Intermittente</strong>: picchi alternati a valori normali nella giornata.</li><li><strong>Ricorrente</strong>: giorni di febbre e giorni senza.</li></ul>
+<h4>Ipotermia</h4><p>Cause: freddo, acqua, anziani fragili. Sintomi: brividi, pelle fredda, labbra bluastre, confusione, FC e FR lente. Cosa fare: ambiente caldo, togliere vestiti bagnati, coperte anche sulla testa, bevande calde se sveglio, riscaldare <strong>gradualmente</strong>, avvisare subito l'infermiere.</p>`},
+{k:'ecg',t:'ECG',q:'ecg',h:`<p>L'ECG registra l'attività elettrica del cuore. <strong>L'OSS collabora, il medico lo interpreta.</strong></p><ul>
+<li><strong>Ambiente</strong>: stanza calda (il freddo fa tremare e rovina il tracciato), privacy, lontano da apparecchi elettrici.</li>
+<li><strong>Paziente</strong>: identificato, informato che non fa male, senza oggetti metallici, torace, polsi e caviglie scoperti, <strong>supino e rilassato</strong>, non parla e non si muove.</li>
+<li><strong>Apparecchio</strong>: velocità <strong>25 mm/sec</strong>, ampiezza <strong>10 mm/mV</strong>.</li></ul>
+<h3>Periferici: GI-RO-NE-VE</h3>`+tb(['Colore','Dove'],[['<strong>GI</strong>allo','Braccio <strong>sinistro</strong>'],['<strong>RO</strong>sso','Braccio <strong>destro</strong>'],['<strong>NE</strong>ro','Gamba <strong>destra</strong>'],['<strong>VE</strong>rde','Gamba <strong>sinistra</strong>']])+
+`<p>Trucco: parti dal braccio sinistro e giri in senso orario.</p><h3>Precordiali V1–V6</h3>`+tb(['Elettrodo','Posizione','Colore (standard europeo)'],[['V1','4° spazio intercostale, a destra dello sterno','Rosso'],['V2','4° spazio intercostale, a sinistra dello sterno','Giallo'],['V3','A metà tra V2 e V4','Verde'],['V4','5° spazio, linea emiclaveare sinistra','Marrone'],['V5','Altezza di V4, linea ascellare anteriore','Nero'],['V6','Altezza di V4, linea ascellare media','Viola']])+
+`<p><strong>Dopo la stampa</strong>: nome, data e ora sul tracciato, consegnarlo subito all'infermiere o al medico, togliere elettrodi e gel, aiutare a rivestirsi, pulire l'apparecchio.</p>`},
+{k:'prov',t:'Provette e trasporto',q:'prov',h:`<p>Le etichette sono <strong>stampate dal computer</strong> e devono essere <strong>integre</strong>. Sull'etichetta c'è il colore della provetta da usare (codice colore APSS).</p>
+<h4>Come si etichetta</h4><ol><li>Provetta col <strong>tappo a sinistra</strong>.</li><li>Etichetta col lato lungo <strong>parallelo</strong> alla provetta, in linea con quella già presente.</li><li>Lascia una <strong>finestra libera</strong> per vedere il contenuto.</li></ol>
+<p><strong>Materiale per il prelievo</strong>: ago con adattatore o farfalla, camicia, antisettico alcolico, garza, laccio, provette, cerotto. Spesso dimenticati: <strong>guanti, occhiali/visiera, gel mani, contenitore per taglienti</strong>.</p>`+
+tb(['Campione','Come si conserva','Consegna'],[['Prelievi venosi','Ambiente 20–25 °C','Entro 8 ore'],['<strong>Ammoniemia, emogasanalisi</strong>','<strong>Ghiaccio o refrigerato 0–4 °C</strong>','Subito'],['Urinocoltura','Entro 1 h, o frigo 0–4 °C','Max 48 h in frigo'],['Feci','Entro 4 h, o frigo 0–4 °C','Max 48 h in frigo']])+
+`<h4>Trasporto</h4><ul><li>Dai reparti: portaprovette + contenitore secondario (valigetta trasparente).</li><li>Dall'esterno: <strong>triplo contenitore</strong> (portaprovette + secondario + terziario).</li></ul>
+<div class="key"><strong>Valigetta</strong>: infrangibile, a tenuta ermetica, contenuto riconoscibile, chiusura che non fa uscire niente, integra e pulita.</div>`},
+{k:'camp',t:'Campioni biologici',q:'camp',h:`<p>L'OSS raccoglie solo campioni <strong>non invasivi</strong>. Prima sapere: materiale, modalità, moduli, invio, conservazione, DPI, autonomia del paziente. Se mancano dati, <strong>chiedi all'infermiere</strong>. Etichetta <strong>prima</strong> della raccolta.</p>`+
+tb(['Campione','Come','Conservazione e consegna'],[
+['Urine chimico-fisico','Mitto intermedio, poi in provetta','Entro 4 h; frigo +4 °C max 24 h'],
+['<strong>Urinocoltura</strong>','Lavare i genitali, contenitore <strong>sterile</strong> senza toccare dentro, <strong>mitto intermedio</strong>','Entro 1 h; frigo +4 °C max 24 h'],
+['<strong>Urine da catetere</strong>','Morsetto <strong>almeno 1 h prima</strong>, disinfetta, aspira <strong>almeno 10 ml</strong> con siringa, poi <strong>riapri</strong> il CV','Entro 1 h; frigo +4 °C max 24 h'],
+['Urine 24 h','Butta la prima del mattino, raccogli tutto per 24 h, mescola, scrivi la <strong>quantità totale</strong>','Luogo fresco, entro 24 h'],
+['Citologico urinario','3 giorni: butta la prima, raccogli la <strong>seconda</strong> del mattino','Ambiente; consegna il 3° giorno'],
+['<strong>Sangue occulto</strong>','3 provette, strisciate sulle feci; non con mestruazioni o emorroidi che sanguinano','Frigo +4 °C max 48 h'],
+['<strong>Coprocoltura</strong>','Feci <strong>senza urina né acqua</strong>, da punti diversi','Ambiente entro 24 h; <strong>liquide entro 30 min</strong>'],
+['Parassitologico','3 giorni, come coprocoltura','Ambiente se entro 1 h, altrimenti frigo max 48 h'],
+['<strong>Escreato</strong>','Mattino a digiuno, sciacquare con sola acqua, tosse profonda: <strong>catarro, non saliva</strong>','Ambiente, prima possibile']])+
+`<h4>A cosa servono</h4><ul><li><strong>Sangue occulto</strong>: sangue non visibile nelle feci (screening tumore del colon, sanguinamenti).</li><li><strong>Coprocoltura</strong>: batteri che causano infezioni intestinali.</li><li><strong>Urinocoltura</strong>: batteri che causano infezioni urinarie.</li><li><strong>Escreato</strong>: germi o cellule nel catarro.</li></ul>`},
+{k:'th',t:'Terapia',q:'th',h:`<div class="key">L'OSS <strong>aiuta ad assumere</strong> la terapia <strong>non iniettiva, prescritta e programmata</strong>, con paziente <strong>stabile e in autogestione</strong>, sotto la <strong>supervisione di medico o infermiere</strong>. Mai iniezioni, mai terapia al bisogno decisa da sé.</div>
+<p><strong>Norme</strong>: Delibera Giunta Provinciale Trento n. 1643 del 30/6/2000; DPCM 21/06/2025 (l'OSS può anche <strong>preparare</strong> la terapia, con indicazioni dell'infermiere).</p>
+<p><strong>Chi fa cosa</strong>: medico prescrive · infermiere garantisce la somministrazione sicura · OSS aiuta.</p>
+<p><strong>Prescrizione</strong>: scritta, <strong>leggibile, datata, firmata</strong>; contiene paziente (con data di nascita), farmaco e forma, dose, tempi, via.</p>
+<p><strong>Farmaco (OMS)</strong>: sostanza che modifica sistemi fisiologici o stati patologici a beneficio di chi la riceve. Nome chimico, <strong>generico</strong> (principio attivo) e <strong>commerciale</strong>.</p>
+<h3>Le 7 G</h3><ol><li><strong>Giusto farmaco</strong>: controlla il nome su confezione, blister e quando la rimetti a posto.</li><li><strong>Giusto paziente</strong>: identità <strong>attiva</strong>: “Come si chiama? Quando è nato?”</li><li><strong>Giusta dose</strong>: prescrizione = dosaggio sulla confezione.</li><li><strong>Giusta via</strong>: l'OSS non la cambia.</li><li><strong>Giusto orario</strong>.</li><li><strong>Giusta registrazione</strong>: anche se non l'ha presa.</li><li><strong>Giusto approccio</strong>: scadenze, scorte, conservazione, ascolto.</li></ol>
+<h3>Regole pratiche</h3><ul><li><strong>Non toccare i farmaci</strong>: dal blister al bicchierino o al cucchiaio.</li><li>Farmaco <strong>caduto a terra → non si dà</strong>.</li><li>Non tritare <strong>gastroresistenti</strong> o <strong>a rilascio prolungato</strong>. Il tritapastiglie va lavato.</li><li><strong>Per bocca</strong>: seduto o semi-seduto, con acqua.</li><li><strong>Sublinguale</strong>: sotto la lingua, non si beve.</li><li><strong>Cerotto</strong>: su pelle integra, non si taglia, si cambia sede.</li></ul>`+
+tb(['Multidose aperto','Dura'],[['Colliri, pomate oftalmiche','15 giorni'],['Granulati','1 mese'],['Gocce, sciroppi','2 mesi'],['Pomate','3 mesi']])+
+`<p><strong>Conservazione</strong>: fresco, asciutto, al buio, armadio chiuso; in frigo quelli che lo richiedono; <strong>stupefacenti sotto chiave</strong>.</p>
+<h4>Casi d'esame</h4><ul><li><strong>Paziente confuso che rifiuta</strong>: non forzare, non lasciare il farmaco, riferire e registrare.</li><li><strong>Assopito e non risvegliabile</strong>: niente per bocca, avvisa <strong>subito</strong> l'infermiere.</li><li><strong>Non ricorda se l'ha preso</strong>: non ridarlo, chiedi all'infermiere.</li><li><strong>Effetto collaterale</strong>: non dire di sospendere, riferisci.</li><li><strong>Tachipirina non prescritta</strong>: no, riferisci.</li><li><strong>Gocce prescritte e paziente con tremore</strong>: sì, puoi prepararle.</li></ul>`}
+];
+let sK='val',sDone={};
+try{sDone=JSON.parse(localStorage.getItem('ossStudio')||'{}')}catch(e){}
 const M=[
+['studio','Zona studio','tutta la teoria per argomento'],
 ['quiz','Quiz','scelta multipla per argomento'],['vf','Vero o falso','risposte lampo'],
 ['ecg','Elettrodi ECG','posizionali sulla sagoma'],['alert','Normale o alert?','parametri vitali'],
 ['feb','Fasi della febbre','sintomi e interventi'],['resp','Abbina respiro','struttura e funzione'],
 ['fc','Flashcard','definizioni da ricordare']];
-let cur='quiz';
+let cur='studio';
 const nav=$('#modes');
 const drawNav=()=>{nav.innerHTML=M.map(m=>`<button class="mode" data-m="${m[0]}" aria-pressed="${m[0]===cur}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')};
 nav.onclick=e=>{const b=e.target.closest('.mode');if(!b)return;cur=b.dataset.m;drawNav();R[cur]()};
@@ -233,6 +338,17 @@ const st=$('#stage');
 const fb=(g,t)=>`<div class="fb show"><b class="${g?'y':'n'}">${g?'Giusto.':'Sbagliato.'}</b> ${esc(t||'')}</div>`;
 
 const R={};
+R.studio=()=>{
+ const x=S.find(s=>s.k===sK),n=S.filter(s=>sDone[s.k]).length;
+ st.innerHTML=`<h2>Zona studio</h2><p class="sub">Studiati ${n} argomenti su ${S.length}. Leggi, poi mettiti alla prova col quiz dello stesso argomento.</p><div class="bar"><i style="width:${n/S.length*100}%"></i></div>
+ <div class="row" style="margin-top:12px">${S.map(s=>`<button class="chip" data-sk="${s.k}" aria-pressed="${s.k===sK}">${sDone[s.k]?'<span class="ck">✓</span> ':''}${s.t}</button>`).join('')}</div>
+ <article class="art"><h3 style="margin-top:6px">${x.t}</h3>${x.h}</article>
+ <div class="done-row"><button class="${sDone[x.k]?'ghost':'go'}" id="sd" style="margin-top:0">${sDone[x.k]?'Segna come da ripassare':'Segna come studiato'}</button>${x.q?`<button class="ghost" id="sq">Quiz su questo argomento</button>`:''}${S.indexOf(x)<S.length-1?`<button class="ghost" id="sn">Argomento successivo</button>`:''}</div>`;
+ st.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{sK=b.dataset.sk;R.studio();st.scrollIntoView({block:'start'})});
+ $('#sd').onclick=()=>{sDone[x.k]=!sDone[x.k];try{localStorage.setItem('ossStudio',JSON.stringify(sDone))}catch(e){}R.studio()};
+ const sq=$('#sq');if(sq)sq.onclick=()=>{qTopic=x.q;cur='quiz';drawNav();R.quiz();st.scrollIntoView({block:'start'})};
+ const sn=$('#sn');if(sn)sn.onclick=()=>{sK=S[S.indexOf(x)+1].k;R.studio();st.scrollIntoView({block:'start'})};
+};
 let qTopic='all',qList=[],qi=0,qOk=0;
 R.quiz=()=>{qList=shuf(Q.filter(x=>qTopic==='all'||x[0]===qTopic)).slice(0,10);qi=0;qOk=0;qShow()};
 function qShow(){
@@ -330,7 +446,7 @@ function fcShow(){
  $('#pv').onclick=()=>{fci=(fci-1+fcL.length)%fcL.length;fcB=false;fcShow()};
 }
 
-drawNav();R.quiz();
+drawNav();R[cur]();
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
