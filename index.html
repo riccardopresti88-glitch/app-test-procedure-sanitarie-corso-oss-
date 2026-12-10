@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f1c2b">
 <link rel="icon" href="icon-192.png">
@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <body>
 
 <style>
-.top{background:var(--ink);color:var(--bg);padding:26px 0 0;overflow:hidden}
+.top{background:var(--ink);color:var(--bg);padding:calc(26px + env(safe-area-inset-top)) 0 0;overflow:hidden}
 .top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
 .top p{margin:8px 0 0;color:light-dark(#c9d6e3,#3a4a5a);max-width:60ch}
 .trace{display:block;width:100%;height:70px;margin-top:14px}
@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 <style>
 .body-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:20px;align-items:start}
-@media(max-width:640px){.body-wrap{grid-template-columns:1fr}}
+@media(max-width:640px){.body-wrap{grid-template-columns:1fr;gap:10px}.body-wrap>div:last-child{order:-1}}
 .fig svg{width:100%;height:auto;max-height:480px;display:block}
 .spot{cursor:pointer}
 .spot circle{stroke:var(--ink);stroke-width:2;fill:var(--bg)}
@@ -132,83 +132,92 @@ score.init=()=>{$('#sOk').textContent=ok;$('#sKo').textContent=ko;$('#sPc').text
 
 const T={card:'Cuore e PAO/FC',resp:'Respiro, FR, SpO2',hgt:'HGT',tc:'Febbre e TC',ecg:'ECG',prov:'Provette',camp:'Campioni',th:'Terapia'};
 const Q=[
-['card','Cosa avviene durante la sistole?',['Il cuore si contrae e spinge il sangue nei vasi','Il cuore si rilassa e si riempie','Il sangue si ossigena nei polmoni','Il sangue torna al cuore dalle vene'],0,'Sistole = contrazione = pressione massima. Diastole = rilassamento = pressione minima.'],
-['card','Quante camere ha il cuore?',['2','3','4','6'],2,'2 atri e 2 ventricoli.'],
-['card','Le arterie portano il sangue…',['dai tessuti al cuore','dal cuore ai tessuti','solo ai polmoni','solo al cervello'],1,'Le vene invece riportano il sangue al cuore.'],
-['card','Chi trasporta l\'ossigeno nel sangue?',['Globuli bianchi','Piastrine','Globuli rossi con l\'emoglobina','Plasma'],2,'Le piastrine servono alla coagulazione, i globuli bianchi alla difesa.'],
-['card','Qual è la volemia di un adulto?',['1 litro','3 litri','5 litri','8 litri'],2,'Circa 5 litri di sangue circolante.'],
-['card','Con la PAO auscultatoria, il primo tono che senti corrisponde a…',['Diastolica','Sistolica','Frequenza cardiaca','Pressione media'],1,'Primo tono = sistolica; scomparsa del suono = diastolica.'],
-['card','Su quale arteria appoggi il fonendoscopio per la PAO?',['Radiale','Carotide','Brachiale','Femorale'],2,'Arteria brachiale, alla piega del gomito.'],
-['card','Su quale braccio NON misuri la PAO?',['Il braccio dominante','Il braccio con la fistola per dialisi','Il braccio sinistro','Il braccio con l\'orologio'],1,'Esclusi anche: flebo, ferite/ustioni, plegia/paresi, mastectomia da quel lato.'],
-['card','Prima della PAO, il paziente dovrebbe stare seduto da circa…',['30 secondi','5 minuti','20 minuti','1 ora'],1,'Circa 5 minuti di riposo.'],
-['card','Valore normale della FC nell\'adulto (dalle slide):',['40-60','65-85','90-120','120-160'],1,'Tachicardia > 100, bradicardia < 60.'],
-['card','Dove si rileva il polso apicale?',['Polso radiale','4°-5° spazio intercostale, linea emiclaveare sinistra','Collo','Inguine'],1,'Si ausculta col fonendoscopio.'],
-['card','Una PAO di 150/95 mmHg è…',['Normale','Ipotensione','Ipertensione','Alta normale'],2,'Ipertensione: > 140 / > 90.'],
-['resp','Quale struttura è l\'incrocio tra vie aeree e vie digerenti?',['Laringe','Esofago','Faringe','Trachea'],2,'La faringe. L\'epiglottide protegge la laringe quando deglutiamo.'],
-['resp','Il muscolo principale della respirazione è…',['Il diaframma','Il cuore','Il pettorale','Lo sternocleidomastoideo'],0,'Contraendosi abbassa e fa entrare l\'aria.'],
-['resp','Dove avviene lo scambio dei gas?',['Bronchi','Trachea','Alveoli','Laringe'],2,'Negli alveoli l\'O2 passa nel sangue e la CO2 esce.'],
-['resp','Range normale della FR nell\'adulto:',['8-10 atti/min','12-20 atti/min','20-30 atti/min','30-40 atti/min'],1,'Tachipnea > 20, bradipnea < 12.'],
-['resp','L\'apnea è l\'assenza di respiro per più di…',['5 secondi','15 secondi','60 secondi','3 minuti'],1,'Più di 15 secondi.'],
-['resp','Perché la FR si conta senza farlo notare?',['Per fare prima','Perché chi sa di essere osservato cambia il respiro','Perché non serve il consenso','Perché lo dice il medico'],1,'Si finge di contare il polso e intanto si contano i respiri per 1 minuto.'],
-['resp','SpO2 da segnalare (alert) in aria ambiente:',['< 95%','< 99%','< 80%','> 96%'],0,'Normale 96-100%.'],
-['resp','Quale di questi rende la SpO2 non attendibile?',['Paziente seduto','Smalto sulle unghie','Mano calda','Dito pulito'],1,'Anche mani fredde, edema, movimenti, fretta.'],
-['hgt','Ipoglicemia significa glicemia…',['< 70 mg/dL','< 100 mg/dL','> 126 mg/dL','< 140 mg/dL'],0,'Va avvisato subito l\'infermiere.'],
-['hgt','Dove butti il pungidito usato?',['Nel cestino','Nel contenitore per taglienti','Nei rifiuti organici','Lo riusi'],1,'Sempre nel contenitore rigido per taglienti.'],
-['hgt','Cosa aiuta a far uscire la goccia di sangue capillare?',['Mani fredde','Braccio alzato','Mani calde e braccio in basso','Spremere fortissimo'],2,'Anche massaggiare dalla base verso la punta e pungere il lato del polpastrello.'],
-['hgt','Cosa controlli sulle strisce reattive prima dell\'uso?',['Il colore','La scadenza','Il peso','Il nome del paziente'],1,'Strisce scadute danno valori sbagliati.'],
-['hgt','Glicemia normale a digiuno in un NON diabetico:',['< 99 mg/dL','< 160 mg/dL','70-200 mg/dL','> 126 mg/dL'],0,'Nel diabetico a digiuno: 70-130.'],
-['tc','Il centro che regola la temperatura corporea è…',['Il cuore','L\'ipotalamo','Il fegato','La tiroide'],1,'Bilancia termogenesi e termodispersione.'],
-['tc','Range normale della TC ascellare:',['34-35 °C','35,5-37,0 °C','37,5-38,5 °C','36,5-39 °C'],1,'Orale 36,0-37,6; rettale 34,4-37,8.'],
-['tc','Si parla di iperpiressia quando la TC supera…',['37,5 °C','38 °C','39 °C','40 °C'],3,'Febbre alta > 38,2 °C.'],
-['tc','In quale fase della febbre il paziente ha i brividi?',['Insorgenza','Acme','Defervescenza','Mai'],0,'Si coprono, ambiente caldo, bevande calde.'],
-['tc','In defervescenza cosa fai?',['Copri con più coperte','Asciughi e cambi la biancheria, fai bere','Fai il bagno freddo','Niente'],1,'Sudorazione profusa: rischio di disidratazione e di calo di pressione.'],
-['tc','Ipotermia: TC sotto…',['36 °C','35 °C','37 °C','34,4 °C'],1,'Si riscalda gradualmente e si avvisa l\'infermiere.'],
-['tc','Febbre che non torna mai normale e oscilla più di 1 °C:',['Continua','Remittente','Intermittente','Ricorrente'],1,'Continua = oscilla meno di 1 °C.'],
-['ecg','Chi interpreta l\'ECG?',['L\'OSS','Il medico','Il paziente','Il tecnico di laboratorio'],1,'L\'OSS collabora all\'esecuzione.'],
-['ecg','L\'elettrodo GIALLO va…',['Braccio destro','Braccio sinistro','Gamba destra','Gamba sinistra'],1,'GI-RO-NE-VE: giallo braccio sx, rosso braccio dx, nero gamba dx, verde gamba sx.'],
-['ecg','L\'elettrodo NERO va…',['Gamba destra','Gamba sinistra','Braccio destro','Petto'],0,'Nero = gamba destra.'],
-['ecg','Velocità standard della carta ECG:',['10 mm/sec','25 mm/sec','50 mm/sec','100 mm/sec'],1,'Ampiezza 10 mm/mV.'],
-['ecg','Perché la stanza dell\'ECG deve essere calda?',['Per comodità del medico','Il freddo fa tremare e disturba il tracciato','Per asciugare il gel','Non serve'],1,'Anche privacy e niente oggetti metallici addosso.'],
-['ecg','Dove va V1?',['4° spazio intercostale a destra dello sterno','5° spazio sulla linea ascellare media','Sotto la clavicola','Sopra l\'ombelico'],0,'V2 è nello stesso spazio ma a sinistra dello sterno.'],
-['prov','Come tieni la provetta per etichettarla?',['Tappo a destra','Tappo a sinistra','In verticale','Non importa'],1,'Etichetta parallela, in linea con quella esistente, lasciando una finestra per vedere il contenuto.'],
-['prov','Quali esami vanno conservati a 0-4 °C?',['Emocromo','Ammoniemia ed emogasanalisi','Glicemia','Tutti'],1,'In contenitore refrigerato o con ghiaccio.'],
-['prov','I prelievi venosi a temperatura ambiente si consegnano entro…',['30 minuti','8 ore','24 ore','48 ore'],1,'Meglio il prima possibile.'],
-['prov','Il trasporto dall\'esterno (territorio) richiede…',['Solo il portaprovette','Triplo contenitore','Una busta','Una borsa frigo qualsiasi'],1,'Portaprovette + secondario + terziario.'],
-['prov','Com\'è la valigetta di trasporto?',['Morbida e aperta','Infrangibile, ermetica, contenuto riconoscibile, integra e pulita','Qualsiasi','Di cartone'],1,'Con chiusura che impedisce fuoriuscite.'],
-['camp','Per l\'urinocoltura si raccoglie…',['Il primo getto','Il mitto intermedio in contenitore sterile','Tutte le urine delle 24 h','L\'ultima goccia'],1,'Dopo aver lavato i genitali con acqua e sapone.'],
-['camp','Urine da catetere: quanto prima chiudi il CV col morsetto?',['5 minuti','Almeno 1 ora','12 ore','Non si chiude'],1,'Poi disinfetti, aspiri almeno 10 ml e riapri il CV.'],
-['camp','Coprocoltura con feci liquide: consegna entro…',['30 minuti','4 ore','24 ore','48 ore'],0,'Feci formate: entro 24 h a temperatura ambiente.'],
-['camp','Per l\'escreato il paziente deve…',['Sputare saliva','Sciacquare la bocca con sola acqua e tossire profondamente per far uscire il catarro','Lavarsi i denti col dentifricio','Mangiare prima'],1,'Al mattino a digiuno.'],
-['camp','Sangue occulto: quanti campioni?',['1','2','3','5'],2,'3 provette, frigo +4 °C max 48 h.'],
-['camp','Urine 24 h: cosa scrivi sull\'etichetta?',['Il colore','La quantità totale','Il peso del paziente','Niente'],1,'La prima urina del primo mattino si butta.'],
-['th','Il ruolo dell\'OSS nella terapia è…',['Somministrare tutto se serve','Aiutare nell\'assunzione della terapia non iniettiva prescritta e programmata, con supervisione','Decidere la terapia al bisogno','Valutare gli effetti del farmaco'],1,'Delibera provinciale 1643/2000 e DPCM 21/06/2025.'],
-['th','Chi prescrive i farmaci?',['L\'infermiere','Il medico','L\'OSS','Il farmacista'],1,'L\'infermiere garantisce la somministrazione sicura.'],
-['th','Come verifichi l\'identità del paziente?',['«È lei il signor Rossi?»','In modo attivo: «Come si chiama? Quando è nato?»','Guardando il letto','Chiedendo al vicino'],1,'Se hai dubbi ti fermi e chiedi all\'infermiere.'],
-['th','Un farmaco cade a terra. Cosa fai?',['Lo pulisci e lo dai','Non lo dai e avvisi l\'infermiere','Lo butti nel lavandino','Lo dai dopo'],1,'Mai somministrare un farmaco caduto.'],
-['th','Un collirio aperto dura…',['15 giorni','2 mesi','3 mesi','1 anno'],0,'Gocce e sciroppi 2 mesi, pomate 3 mesi, granulati 1 mese.'],
-['th','Paziente confuso che rifiuta la compressa:',['Gliela fai prendere per forza','Non forzi, non la lasci sul comodino, riferisci all\'infermiere e registri','La metti nel cibo di nascosto','La butti'],1,'Se è assopito e non risvegliabile: niente per bocca, avvisi subito l\'infermiere.'],
-['th','Posizione per la terapia orale:',['Supino','Seduto o semi-seduto','Prono','Sul fianco'],1,'Con un bicchiere d\'acqua.'],
-['th','Un paziente ipovedente chiede una tachipirina non prescritta:',['Gliela prepari','No: la terapia al bisogno non è dell\'OSS, riferisci','Gliene dai mezza','Chiedi al familiare'],1,'L\'OSS non decide farmaci.'],
+['card','Cosa avviene durante la sistole?',['Il cuore si contrae e spinge il sangue nei vasi','Il cuore si rilassa e si riempie di sangue','Il sangue si ossigena nei polmoni','Il sangue torna al cuore dalle vene'],0,'Sistole = contrazione: il cuore spinge il sangue e si misura la pressione massima. Il rilassamento è la diastole (pressione minima).'],
+['card','Quante camere ha il cuore?',['2','3','4','6'],2,'Il cuore ha 4 camere: 2 atri in alto e 2 ventricoli in basso.'],
+['card','Le arterie portano il sangue…',['dai tessuti al cuore','dal cuore ai tessuti','solo ai polmoni','solo al cervello'],1,'Le arterie partono dal cuore e portano il sangue ai tessuti. Sono le vene a riportarlo al cuore.'],
+['card','Chi trasporta l\'ossigeno nel sangue?',['Globuli bianchi','Piastrine','Globuli rossi, grazie all\'emoglobina','Plasma'],2,'L\'ossigeno si lega all\'emoglobina dei globuli rossi. Globuli bianchi = difesa, piastrine = coagulazione.'],
+['card','Chi è responsabile della coagulazione del sangue?',['Globuli rossi','Globuli bianchi','Piastrine','Emoglobina'],2,'La coagulazione la fanno le piastrine. È una domanda tipica del vero/falso d\'esame.'],
+['card','Qual è la volemia di un adulto?',['1 litro','3 litri','5 litri','8 litri'],2,'La volemia (sangue circolante) di un adulto è circa 5 litri. Se cala (emorragia, disidratazione) cala anche la pressione.'],
+['card','Con il metodo auscultatorio, il primo tono che senti corrisponde alla…',['Pressione diastolica','Pressione sistolica','Frequenza cardiaca','Pressione media'],1,'Il primo tono = sistolica (massima). Quando il suono scompare = diastolica (minima).'],
+['card','Su quale arteria appoggi il fonendoscopio per misurare la PAO?',['Radiale','Carotide','Brachiale','Femorale'],2,'Il fonendoscopio va sull\'arteria brachiale, alla piega del gomito. La radiale (al polso) si usa nel metodo palpatorio.'],
+['card','Su quale braccio NON misuri la PAO?',['Il braccio dominante','Il braccio con la fistola per dialisi','Il braccio sinistro','Il braccio con l\'orologio'],1,'Il braccio con la fistola per dialisi è escluso. Esclusi anche: flebo in corso, ferite o ustioni, plegia o paresi, mastectomia da quel lato.'],
+['card','Prima di misurare la PAO, il paziente dovrebbe stare seduto da circa…',['30 secondi','5 minuti','20 minuti','1 ora'],1,'Servono circa 5 minuti di riposo da seduto, altrimenti il valore risulta falsato.'],
+['card','Dove deve stare il braccio durante la misurazione della PAO?',['Sopra la testa','All\'altezza del cuore','Lungo il fianco, verso il basso','Non importa'],1,'Il braccio va appoggiato all\'altezza del cuore: se è più alto o più basso il valore è sbagliato.'],
+['card','Valore normale della FC nell\'adulto (secondo le slide del corso):',['40 – 60','65 – 85','90 – 120','120 – 160'],1,'Nell\'adulto la FC normale è 65-85 battiti/min. Sopra 100 = tachicardia, sotto 60 = bradicardia.'],
+['card','Dove si rileva il polso apicale?',['Al polso (arteria radiale)','4°–5° spazio intercostale, linea emiclaveare sinistra','Sul collo','All\'inguine'],1,'Il polso apicale (centrale) si ausculta col fonendoscopio sul 4°-5° spazio intercostale, linea emiclaveare sinistra.'],
+['card','Una PAO di 150/95 mmHg è…',['Normale','Ipotensione','Ipertensione','Alta normale'],2,'È ipertensione: si parla di ipertensione sopra 140 di sistolica o sopra 90 di diastolica.'],
+['resp','Quale struttura è l\'incrocio tra vie aeree e vie digerenti?',['Laringe','Esofago','Faringe','Trachea'],2,'È la faringe: ci passano sia l\'aria sia il cibo. L\'epiglottide chiude la laringe quando deglutiamo.'],
+['resp','Il muscolo principale della respirazione è…',['Il diaframma','Il pettorale','Il dorsale','L\'addominale'],0,'Il diaframma: contraendosi si abbassa e fa entrare l\'aria nei polmoni.'],
+['resp','Dove avviene lo scambio dei gas tra aria e sangue?',['Nei bronchi','Nella trachea','Negli alveoli','Nella laringe'],2,'Lo scambio avviene negli alveoli: l\'O2 passa nel sangue e la CO2 esce.'],
+['resp','Range normale della FR nell\'adulto:',['8 – 10 atti/min','12 – 20 atti/min','20 – 30 atti/min','30 – 40 atti/min'],1,'La FR normale è 12-20 atti/min. Sopra 20 = tachipnea, sotto 12 = bradipnea.'],
+['resp','Si parla di apnea quando il respiro manca per più di…',['5 secondi','15 secondi','60 secondi','3 minuti'],1,'Apnea = assenza di respiro per più di 15 secondi.'],
+['resp','Perché la FR si conta senza farlo notare al paziente?',['Per fare prima','Perché chi sa di essere osservato cambia il respiro','Perché non serve il consenso','Perché lo dice il medico'],1,'Chi sa di essere osservato respira in modo diverso. Per questo si finge di contare il polso e intanto si contano i respiri per 1 minuto.'],
+['resp','Sotto quale valore la SpO2 in aria ambiente va segnalata (alert)?',['Sotto 95%','Sotto 99%','Sotto 80%','Sopra 96%'],0,'Sotto il 95% è un valore alert. La SpO2 normale è 96-100% in aria ambiente.'],
+['resp','Quale di questi rende la SpO2 non attendibile?',['Paziente seduto','Smalto sulle unghie','Mano calda','Dito pulito'],1,'Lo smalto falsa la lettura. La falsano anche mani fredde, edema, movimenti e fretta nella lettura.'],
+['hgt','Si parla di ipoglicemia quando la glicemia è…',['sotto 70 mg/dL','sotto 100 mg/dL','sopra 126 mg/dL','sotto 140 mg/dL'],0,'Ipoglicemia = sotto 70 mg/dL. Va avvisato subito l\'infermiere.'],
+['hgt','Dove butti il pungidito dopo l\'uso?',['Nel cestino','Nel contenitore per taglienti','Nei rifiuti organici','Lo tieni per la prossima volta'],1,'Il pungidito va sempre nel contenitore rigido per taglienti, per non pungere nessuno.'],
+['hgt','Cosa aiuta a far uscire la goccia di sangue capillare?',['Mani fredde','Braccio alzato sopra la testa','Mani calde e braccio verso il basso','Spremere il dito fortissimo'],2,'Mani calde e braccio in basso fanno arrivare più sangue al dito. Aiuta anche massaggiare dalla base verso la punta e pungere il lato del polpastrello. Spremere forte diluisce il sangue.'],
+['hgt','Cosa controlli sulle strisce reattive prima dell\'uso?',['Il colore','La scadenza','Il peso','Il nome del paziente'],1,'Si controlla la scadenza: strisce scadute danno valori sbagliati.'],
+['hgt','Glicemia normale a digiuno in un paziente NON diabetico:',['sotto 99 mg/dL','sotto 160 mg/dL','tra 70 e 200 mg/dL','sopra 126 mg/dL'],0,'Nel non diabetico a digiuno è normale sotto 99 mg/dL. Nel diabetico a digiuno il range è 70-130.'],
+['tc','Il centro che regola la temperatura corporea è…',['Il cuore','L\'ipotalamo','Il fegato','La tiroide'],1,'È l\'ipotalamo, il "termostato" del corpo: bilancia produzione (termogenesi) e perdita (termodispersione) di calore.'],
+['tc','Range normale della TC ascellare:',['34 – 35 °C','35,5 – 37,0 °C','37,5 – 38,5 °C','36,5 – 39 °C'],1,'La TC ascellare normale è 35,5-37,0 °C. Orale 36,0-37,6, rettale 34,4-37,8.'],
+['tc','Si parla di iperpiressia quando la TC supera…',['37,5 °C','38 °C','39 °C','40 °C'],3,'Iperpiressia = sopra 40 °C. La febbre alta invece è sopra 38,2 °C.'],
+['tc','In quale fase della febbre il paziente ha i brividi?',['Insorgenza','Acme febbrile','Defervescenza','In nessuna'],0,'I brividi arrivano nell\'insorgenza, quando la temperatura sta salendo: si copre il paziente e gli si danno bevande calde.'],
+['tc','In defervescenza cosa fai?',['Copri con più coperte','Asciughi, cambi la biancheria e fai bere','Fai un bagno freddo','Niente'],1,'In defervescenza c\'è sudorazione profusa: si asciuga, si cambia la biancheria e si fa bere per evitare disidratazione e cali di pressione.'],
+['tc','Si parla di ipotermia quando la TC è sotto…',['36 °C','35 °C','37 °C','34,4 °C'],1,'Ipotermia = sotto 35 °C. Si riscalda gradualmente e si avvisa l\'infermiere.'],
+['tc','Febbre che oscilla più di 1 °C ma non torna mai normale:',['Continua','Remittente','Intermittente','Ricorrente'],1,'È la remittente. La continua oscilla meno di 1 °C; l\'intermittente torna normale tra un picco e l\'altro.'],
+['ecg','Chi interpreta l\'ECG?',['L\'OSS','Il medico','Il paziente','Il tecnico di laboratorio'],1,'L\'ECG lo interpreta il medico. L\'OSS collabora solo all\'esecuzione.'],
+['ecg','L\'elettrodo GIALLO va sul…',['Braccio destro','Braccio sinistro','Gamba destra','Gamba sinistra'],1,'Giallo = braccio sinistro. GI-RO-NE-VE: Giallo braccio sx, Rosso braccio dx, Nero gamba dx, Verde gamba sx.'],
+['ecg','L\'elettrodo ROSSO va sul…',['Braccio destro','Braccio sinistro','Gamba destra','Gamba sinistra'],0,'Rosso = braccio destro. GI-RO-NE-VE: si parte dal braccio sinistro e si gira in senso orario.'],
+['ecg','L\'elettrodo NERO va sulla…',['Gamba destra','Gamba sinistra','Braccio destro','Braccio sinistro'],0,'Nero = gamba destra. GI-RO-NE-VE: Giallo, Rosso, Nero, Verde in senso orario.'],
+['ecg','L\'elettrodo VERDE va sulla…',['Gamba destra','Gamba sinistra','Braccio destro','Braccio sinistro'],1,'Verde = gamba sinistra, l\'ultimo del giro GI-RO-NE-VE.'],
+['ecg','Velocità standard della carta dell\'ECG:',['10 mm/sec','25 mm/sec','50 mm/sec','100 mm/sec'],1,'La velocità standard è 25 mm/sec, con ampiezza 10 mm/mV.'],
+['ecg','Perché la stanza dell\'ECG deve essere calda?',['Per comodità del medico','Perché il freddo fa tremare e disturba il tracciato','Per asciugare il gel','Non serve'],1,'Se il paziente ha freddo trema, e il tremore rovina il tracciato. Servono anche privacy e niente oggetti metallici addosso.'],
+['ecg','Dove va l\'elettrodo V1?',['4° spazio intercostale, a destra dello sterno','5° spazio, linea ascellare media','Sotto la clavicola','Sopra l\'ombelico'],0,'V1 va nel 4° spazio intercostale a destra dello sterno. V2 è nello stesso spazio, ma a sinistra.'],
+['ecg','Dove va l\'elettrodo V4?',['4° spazio a sinistra dello sterno','5° spazio, linea emiclaveare sinistra','5° spazio, linea ascellare media','A metà tra V1 e V2'],1,'V4 va nel 5° spazio intercostale sulla linea emiclaveare sinistra. V5 e V6 stanno alla sua stessa altezza.'],
+['prov','Come tieni la provetta per attaccare l\'etichetta?',['Tappo a destra','Tappo a sinistra','In verticale','Non importa'],1,'Tappo a sinistra, etichetta parallela alla provetta e in linea con quella esistente, lasciando una finestra per vedere il contenuto.'],
+['prov','Quali esami vanno conservati a 0-4 °C (ghiaccio o refrigerati)?',['Emocromo','Ammoniemia ed emogasanalisi','Glicemia','Tutti'],1,'Ammoniemia ed emogasanalisi vanno tenute a 0-4 °C, in contenitore refrigerato o con ghiaccio.'],
+['prov','Entro quanto si consegnano i prelievi venosi tenuti a temperatura ambiente?',['30 minuti','8 ore','24 ore','48 ore'],1,'Entro 8 ore, a 20-25 °C. Meglio comunque il prima possibile.'],
+['prov','Il trasporto dall\'esterno (territorio, punti prelievo) richiede…',['Solo il portaprovette','Il triplo contenitore','Una busta','Una borsa frigo qualsiasi'],1,'Dall\'esterno serve il triplo contenitore: portaprovette + secondario + terziario. Dai reparti bastano portaprovette + valigetta.'],
+['prov','Com\'è la valigetta di trasporto delle provette?',['Morbida e aperta','Infrangibile, ermetica, con contenuto riconoscibile, integra e pulita','Una qualsiasi','Di cartone'],1,'Deve essere infrangibile, a tenuta ermetica, con contenuto riconoscibile, chiusura che non fa uscire niente, integra e pulita.'],
+['camp','Per l\'urinocoltura cosa si raccoglie?',['Il primo getto di urina','Il mitto intermedio, in contenitore sterile','Tutte le urine delle 24 ore','L\'ultima goccia'],1,'Si raccoglie il mitto intermedio: si butta il primo getto (che "lava" l\'uretra), si raccoglie quello centrale nel contenitore sterile. Prima si lavano i genitali con acqua e sapone.'],
+['camp','Entro quanto va consegnata l\'urinocoltura in laboratorio?',['Entro 1 ora','Entro 8 ore','Entro 24 ore a temperatura ambiente','Entro 3 giorni'],0,'Entro 1 ora. Se non si riesce, si tiene in frigo a +4 °C (la scheda campioni dice max 24 h).'],
+['camp','Urine da catetere vescicale: quanto prima chiudi il catetere col morsetto?',['5 minuti','Almeno 1 ora','12 ore','Non si chiude'],1,'Si chiude almeno 1 ora prima, così si raccoglie urina nel circuito. Poi si disinfetta, si aspirano almeno 10 ml con la siringa e si riapre il catetere.'],
+['camp','Coprocoltura con feci liquide: entro quanto si consegna?',['30 minuti','4 ore','24 ore','48 ore'],0,'Le feci liquide si consegnano entro 30 minuti. Le feci formate entro 24 ore a temperatura ambiente.'],
+['camp','La coprocoltura non deve essere contaminata da…',['Urina o acqua','Carta','Guanti','Niente'],0,'Le feci non devono toccare urina o acqua, altrimenti il risultato è falsato.'],
+['camp','Per l\'escreato il paziente deve…',['Sputare la saliva','Sciacquare la bocca con sola acqua e tossire forte per far uscire il catarro','Lavarsi i denti col dentifricio','Mangiare prima'],1,'Serve catarro, non saliva: al mattino a digiuno si sciacqua la bocca solo con acqua, poi respiri profondi e colpi di tosse.'],
+['camp','Sangue occulto nelle feci: quanti campioni si raccolgono?',['1','2','3','5'],2,'Si raccolgono 3 campioni (3 provette), conservati in frigo a +4 °C per max 48 h e consegnati tutti insieme.'],
+['camp','Urine delle 24 ore: cosa scrivi sull\'etichetta?',['Il colore','La quantità totale','Il peso del paziente','Niente'],1,'Si scrive la quantità totale raccolta. La prima urina del primo mattino si butta.'],
+['th','Il ruolo dell\'OSS nella terapia è…',['Somministrare tutta la terapia se serve','Aiutare nell\'assunzione della terapia non iniettiva prescritta e programmata, con supervisione','Decidere la terapia al bisogno','Valutare gli effetti del farmaco'],1,'L\'OSS aiuta nell\'assunzione della terapia non iniettiva, prescritta e programmata, sotto supervisione di medico o infermiere (Delibera provinciale 1643/2000).'],
+['th','Chi prescrive i farmaci?',['L\'infermiere','Il medico','L\'OSS','Il farmacista'],1,'Prescrive il medico. L\'infermiere garantisce la somministrazione sicura, l\'OSS aiuta.'],
+['th','Come verifichi l\'identità del paziente?',['Chiedi «È lei il signor Rossi?»','In modo attivo: «Come si chiama? Quando è nato?»','Guardi il numero del letto','Chiedi al vicino di letto'],1,'In modo attivo: è il paziente a dire nome e data di nascita. Con «È lei il signor Rossi?» una persona confusa potrebbe dire sì anche se non è lui.'],
+['th','Un farmaco cade a terra. Cosa fai?',['Lo pulisci e lo dai','Non lo dai e avvisi l\'infermiere','Lo butti nel lavandino','Lo dai più tardi'],1,'Un farmaco caduto non si dà mai: si avvisa l\'infermiere.'],
+['th','Un collirio, una volta aperto, dura…',['15 giorni','2 mesi','3 mesi','1 anno'],0,'15 giorni. Gocce e sciroppi 2 mesi, pomate 3 mesi, granulati 1 mese.'],
+['th','Un paziente confuso rifiuta la compressa. Cosa fai?',['Gliela fai prendere per forza','Non forzi, non lasci il farmaco sul comodino, riferisci all\'infermiere e registri','La metti nel cibo di nascosto','La butti'],1,'Non si forza mai e non si lascia il farmaco incustodito: si riferisce all\'infermiere e si registra la mancata assunzione.'],
+['th','Il paziente è assopito e non si risveglia. Gli dai la compressa?',['Sì, con un po\' d\'acqua','No: niente per bocca e avvisi subito l\'infermiere','Sì, sciolta nell\'acqua','La lasci sul comodino'],1,'No: potrebbe soffocare, e un paziente non risvegliabile può essere un\'urgenza. Avvisa subito l\'infermiere.'],
+['th','Posizione corretta per la terapia per bocca:',['Supino','Seduto o semi-seduto','Prono','Sul fianco'],1,'Seduto o semi-seduto, con un bicchiere d\'acqua, per deglutire senza rischio di soffocamento.'],
+['th','Un paziente ipovedente chiede una tachipirina non prescritta. Cosa fai?',['Gliela prepari','Non gliela dai: la terapia al bisogno non è dell\'OSS, riferisci','Gliene dai mezza','Chiedi al familiare'],1,'L\'OSS non decide farmaci al bisogno: riferisce all\'infermiere o al medico.'],
+['th','Il paziente non ricorda se ha preso il farmaco. Il blister non è vuoto. Cosa fai?',['Gli dai la compressa','Non gliela dai e chiedi all\'infermiere','Gliene dai mezza','Aspetti domani'],1,'Non si ridà il farmaco: c\'è il rischio di una doppia dose. Si chiede all\'infermiere.'],
 ];
 const VF=[
 ['Il cuore è formato da due camere: un atrio e un ventricolo.',0,'Sono 4: 2 atri e 2 ventricoli.'],
 ['Le vene trasportano sempre sangue ricco di ossigeno.',0,'Di solito è povero di O2 (eccezione: vene polmonari).'],
-['Le arterie portano il sangue dal cuore verso i tessuti.',1,''],
-['I globuli rossi trasportano ossigeno grazie all\'emoglobina.',1,''],
+['Le arterie portano il sangue dal cuore verso i tessuti.',1,'Le vene invece lo riportano al cuore.'],
+['I globuli rossi trasportano ossigeno grazie all\'emoglobina.',1,'L\'ossigeno si lega all\'emoglobina.'],
 ['I globuli bianchi sono responsabili della coagulazione.',0,'Sono le piastrine.'],
 ['Il battito cardiaco è controllato dalla volontà.',0,'È involontario.'],
-['In caso di perdite dello strumento la diastolica risulta sovrastimata.',1,''],
+['In caso di perdite dello strumento la diastolica risulta sovrastimata.',1,'È uno degli errori di misurazione indicati nelle slide.'],
 ['La SpO2 si può rilevare anche sul lobo dell\'orecchio.',1,'Sedi: polpastrello, lobo, fronte.'],
 ['L\'OSS può dire al paziente di sospendere un farmaco che gli dà fastidio.',0,'Riferisce all\'infermiere o al medico.'],
 ['In RSA l\'OSS può distribuire i farmaci che l\'infermiere ha messo nel blister.',1,'Paziente stabile, sotto supervisione.'],
 ['Se il paziente non ricorda se ha preso il farmaco, l\'OSS glielo ridà.',0,'Rischio di doppia dose: chiede all\'infermiere.'],
-['Il cerotto transdermico si può tagliare.',0,''],
+['Il cerotto transdermico si può tagliare.',0,'Tagliandolo si altera la dose di farmaco rilasciata.'],
 ['Le compresse gastroresistenti si possono tritare liberamente.',0,'Solo su indicazione: si rovina il farmaco.'],
-['L\'urinocoltura si consegna entro 1 ora.',1,'Oppure frigo +4 °C.'],
-['La coprocoltura non deve essere contaminata da urina o acqua.',1,''],
+['L\'urinocoltura si consegna entro 1 ora.',1,'Se non si riesce, va in frigo a +4 °C.'],
+['La coprocoltura non deve essere contaminata da urina o acqua.',1,'Altrimenti il risultato è falsato.'],
 ['Il citologico urinario usa la prima urina del mattino.',0,'Si butta la prima e si raccoglie la seconda.'],
 ['I farmaci si prendono con le dita per metterli nel bicchierino.',0,'Si fanno cadere dal blister.'],
-['L\'iperpiressia è una TC superiore a 40 °C.',1,''],
+['L\'iperpiressia è una TC superiore a 40 °C.',1,'La febbre alta è sopra 38,2 °C.'],
 ];
 const FC=[
 ['Bradicardia','FC < 60 battiti/min'],['Tachicardia','FC > 100 battiti/min'],['Asistolia','Nessun battito'],
@@ -296,7 +305,7 @@ tb(['Struttura','Funzione'],[['Naso','Filtra, riscalda e umidifica l\'aria'],['F
 {k:'prov',t:'Provette e trasporto',q:'prov',h:`<p>Le etichette sono <strong>stampate dal computer</strong> e devono essere <strong>integre</strong>. Sull'etichetta c'è il colore della provetta da usare (codice colore APSS).</p>
 <h4>Come si etichetta</h4><ol><li>Provetta col <strong>tappo a sinistra</strong>.</li><li>Etichetta col lato lungo <strong>parallelo</strong> alla provetta, in linea con quella già presente.</li><li>Lascia una <strong>finestra libera</strong> per vedere il contenuto.</li></ol>
 <p><strong>Materiale per il prelievo</strong>: ago con adattatore o farfalla, camicia, antisettico alcolico, garza, laccio, provette, cerotto. Spesso dimenticati: <strong>guanti, occhiali/visiera, gel mani, contenitore per taglienti</strong>.</p>`+
-tb(['Campione','Come si conserva','Consegna'],[['Prelievi venosi','Ambiente 20–25 °C','Entro 8 ore'],['<strong>Ammoniemia, emogasanalisi</strong>','<strong>Ghiaccio o refrigerato 0–4 °C</strong>','Subito'],['Urinocoltura','Entro 1 h, o frigo 0–4 °C','Max 48 h in frigo'],['Feci','Entro 4 h, o frigo 0–4 °C','Max 48 h in frigo']])+
+tb(['Campione','Come si conserva','Consegna'],[['Prelievi venosi','Ambiente 20–25 °C','Entro 8 ore'],['<strong>Ammoniemia, emogasanalisi</strong>','<strong>Ghiaccio o refrigerato 0–4 °C</strong>','Subito'],['Urinocoltura','Entro 1 h; se non si riesce, frigo 0–4 °C','Max 24 h in frigo (la slide provette dice 48 h)'],['Feci','Entro 4 h; se non si riesce, frigo 0–4 °C','Max 48 h in frigo']])+
 `<h4>Trasporto</h4><ul><li>Dai reparti: portaprovette + contenitore secondario (valigetta trasparente).</li><li>Dall'esterno: <strong>triplo contenitore</strong> (portaprovette + secondario + terziario).</li></ul>
 <div class="key"><strong>Valigetta</strong>: infrangibile, a tenuta ermetica, contenuto riconoscibile, chiusura che non fa uscire niente, integra e pulita.</div>`},
 {k:'camp',t:'Campioni biologici',q:'camp',h:`<p>L'OSS raccoglie solo campioni <strong>non invasivi</strong>. Prima sapere: materiale, modalità, moduli, invio, conservazione, DPI, autonomia del paziente. Se mancano dati, <strong>chiedi all'infermiere</strong>. Etichetta <strong>prima</strong> della raccolta.</p>`+
@@ -359,7 +368,7 @@ function qShow(){
  bindChips();
  st.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||st.querySelector('.opt.good'))return;const g=+b.dataset.i===x[3];score(g);if(g)qOk++;
   st.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.i===x[3])o.classList.add('good');else if(o===b)o.classList.add('bad')});
-  $('#f').innerHTML=fb(g,x[4])+`<button class="go" id="nx">Avanti</button>`;$('#nx').onclick=()=>{qi++;qShow()};$('#nx').focus()};
+  $('#f').innerHTML=fb(g,(g?'':'La risposta giusta è: «'+x[2][x[3]]+'». ')+x[4])+`<button class="go" id="nx">Avanti</button>`;$('#nx').onclick=()=>{qi++;qShow()};$('#nx').focus()};
 }
 function bindChips(){st.querySelectorAll('[data-t]').forEach(c=>c.onclick=()=>{qTopic=c.dataset.t;R.quiz()})}
 
@@ -372,36 +381,47 @@ function vShow(){
  st.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if($('#f').innerHTML)return;const g=+b.dataset.v===x[1];score(g);$('#f').innerHTML=fb(g,(x[1]?'È vero. ':'È falso. ')+x[2])+`<button class="go" id="nx">Avanti</button>`;$('#nx').onclick=()=>{vi++;vShow()};$('#nx').focus()});
 }
 
-const LIMB=[{id:'ra',x:70,y:300,c:'#d7263d',n:'rosso'},{id:'la',x:330,y:300,c:'#f2c200',n:'giallo'},{id:'rl',x:160,y:560,c:'#111111',n:'nero'},{id:'ll',x:240,y:560,c:'#1d9a4a',n:'verde'}];
-const PREC=[['V1',188,190],['V2',212,190],['V3',232,203],['V4',252,216],['V5',276,216],['V6',298,216]];
-let ecgMode='limb',sel=null,placed={},precT=[];
-R.ecg=()=>{placed={};sel=null;precT=shuf(PREC.map(p=>p[0]));ecgShow()};
-function bodySvg(spots){return `<svg viewBox="0 0 400 600" role="img" aria-label="Sagoma del paziente vista di fronte">
- <text x="20" y="30" font-size="15" fill="currentColor">destra del paziente</text><text x="380" y="30" font-size="15" fill="currentColor" text-anchor="end">sinistra del paziente</text>
- <g fill="var(--panel)" stroke="var(--mut)" stroke-width="2"><circle cx="200" cy="80" r="38"/><path d="M135 130 Q200 115 265 130 L280 340 Q200 360 120 340 Z"/><path d="M135 135 L70 300 L88 306 L150 175"/><path d="M265 135 L330 300 L312 306 L250 175"/><path d="M140 340 L150 565 L175 565 L195 350"/><path d="M260 340 L250 565 L225 565 L205 350"/></g>
- <line x1="200" y1="130" x2="200" y2="240" stroke="var(--mut)" stroke-width="3"/>
- <g stroke="var(--mut)" stroke-width="1" fill="none" opacity=".6">${[160,178,196,214,232].map(y=>`<path d="M150 ${y} Q200 ${y+10} 250 ${y}"/>`).join('')}</g>
- ${spots}</svg>`}
+const LIMB=[{id:'ra',x:62,y:318,c:'#d7263d',n:'ROSSO',lab:'Braccio destro',lx:62,ly:362},{id:'la',x:338,y:318,c:'#f2c200',n:'GIALLO',lab:'Braccio sinistro',lx:338,ly:362},{id:'rl',x:158,y:575,c:'#222222',n:'NERO',lab:'Gamba destra',lx:110,ly:620},{id:'ll',x:242,y:575,c:'#1d9a4a',n:'VERDE',lab:'Gamba sinistra',lx:290,ly:620}];
+const PREC=[['V1',178,150,'4° spazio intercostale, a destra dello sterno'],['V2',222,150,'4° spazio intercostale, a sinistra dello sterno'],['V3',250,178,'a metà tra V2 e V4'],['V4',278,206,'5° spazio, linea emiclaveare sinistra'],['V5',320,206,'altezza di V4, linea ascellare anteriore'],['V6',358,206,'altezza di V4, linea ascellare media']];
+let ecgMode='limb',placed={},limbT=[],precT=[];
+R.ecg=()=>{placed={};limbT=shuf(LIMB.map(l=>l.id));precT=shuf(PREC.map(p=>p[0]));ecgShow()};
+function limbSvg(){const t=limbT[0];return `<svg viewBox="0 0 400 640" role="img" aria-label="Paziente sdraiato visto di fronte: la sua destra è alla tua sinistra">
+ <text x="200" y="22" font-size="14" fill="currentColor" text-anchor="middle">Il paziente ti guarda: la sua DESTRA è alla tua sinistra</text>
+ <g fill="var(--panel)" stroke="var(--mut)" stroke-width="2"><circle cx="200" cy="80" r="36"/><path d="M135 128 Q200 113 265 128 L280 340 Q200 360 120 340 Z"/><path d="M135 133 L55 300 L76 308 L150 175"/><path d="M265 133 L345 300 L324 308 L250 175"/><path d="M140 340 L148 568 L172 568 L195 350"/><path d="M260 340 L252 568 L228 568 L205 350"/></g>
+ <text x="200" y="240" font-size="15" fill="var(--mut)" text-anchor="middle">torace</text>
+ ${LIMB.map(l=>{const ok=placed[l.id];return `<g class="spot" tabindex="0" role="button" aria-label="${l.lab}" data-s="${l.id}">
+  <circle cx="${l.x}" cy="${l.y}" r="30" style="fill:${ok?l.c:'var(--bg)'};stroke:${ok?'var(--ink)':'var(--blue)'};stroke-width:3;${ok?'':'stroke-dasharray:6 5'}"/>
+  ${ok?`<text x="${l.x}" y="${l.y+5}" font-size="13" font-weight="700" text-anchor="middle" fill="${l.id==='la'?'#111':'#fff'}">${l.n}</text>`:`<text x="${l.x}" y="${l.y+6}" font-size="20" text-anchor="middle" fill="var(--blue)">?</text>`}
+  <text x="${l.lx}" y="${l.ly}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${l.lab}</text></g>`}).join('')}</svg>`}
+function chestSvg(){return `<svg viewBox="118 26 278 250" role="img" aria-label="Torace del paziente visto di fronte, con sterno, spazi intercostali e linee">
+ <text x="257" y="40" font-size="10.5" fill="currentColor" text-anchor="middle">Il suo lato SINISTRO è alla tua destra →</text>
+ <path d="M120 50 Q260 40 392 50 L392 272 L120 272 Z" fill="var(--panel)" stroke="var(--mut)" stroke-width="2"/>
+ <rect x="190" y="52" width="20" height="180" rx="6" fill="var(--line)"/><text x="200" y="250" font-size="11" fill="var(--mut)" text-anchor="middle">sterno</text>
+ <g stroke="var(--mut)" stroke-width="1.5" fill="none" stroke-dasharray="4 4"><path d="M122 150 H390"/><path d="M122 206 H390"/></g>
+ <text x="124" y="170" font-size="11" fill="currentColor">4° spazio</text><text x="124" y="226" font-size="11" fill="currentColor">5° spazio</text>
+ <g stroke="var(--blue)" stroke-width="1.2" opacity=".7"><path d="M278 52 V270"/><path d="M320 52 V270"/><path d="M358 52 V270"/></g>
+ <g font-size="11" fill="var(--blue)"><text transform="translate(274 120) rotate(-90)" text-anchor="middle">emiclaveare</text><text transform="translate(316 120) rotate(-90)" text-anchor="middle">ascellare ant.</text><text transform="translate(354 120) rotate(-90)" text-anchor="middle">ascellare media</text></g>
+ ${PREC.map(p=>{const ok=placed[p[0]];return `<g class="spot" tabindex="0" role="button" aria-label="punto sul torace" data-p="${p[0]}"><circle cx="${p[1]}" cy="${p[2]}" r="13" style="fill:${ok?'var(--blue)':'var(--bg)'};stroke:var(--blue);stroke-width:3;${ok?'':'stroke-dasharray:4 3'}"/>${ok?`<text x="${p[1]}" y="${p[2]+4}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${p[0]}</text>`:''}</g>`}).join('')}</svg>`}
 function ecgShow(){
- const tabs=`<div class="row"><button class="chip" data-e="limb" aria-pressed="${ecgMode==='limb'}">4 periferici</button><button class="chip" data-e="prec" aria-pressed="${ecgMode==='prec'}">6 precordiali</button></div>`;
- let spots,side;
- if(ecgMode==='limb'){
-  spots=LIMB.map(l=>`<g class="spot" tabindex="0" data-s="${l.id}"><circle cx="${l.x}" cy="${l.y}" r="20" ${placed[l.id]?`style="fill:${LIMB.find(k=>k.id===placed[l.id]).c}"`:''}/></g>`).join('');
-  const done=Object.keys(placed).length===4;
-  side=`<p class="sub">1. Scegli un colore. 2. Tocca il cerchio dove va.</p><div class="row">${LIMB.map(l=>`<button class="swatch" data-c="${l.id}" aria-label="${l.n}" aria-pressed="${sel===l.id}" style="background:${l.c}"></button>`).join('')}</div>${done?`<button class="go" id="chk">Controlla</button>`:''}<div id="f"></div><button class="ghost" id="rs" style="margin-top:12px">Ricomincia</button>`;
- }else{
-  const t=precT[0];
-  spots=PREC.map(p=>`<g class="spot" tabindex="0" data-p="${p[0]}"><circle cx="${p[1]}" cy="${p[2]}" r="10" ${placed[p[0]]?'style="fill:var(--blue)"':''}/>${placed[p[0]]?`<text x="${p[1]}" y="${p[2]-14}" font-size="12" text-anchor="middle" fill="currentColor">${p[0]}</text>`:''}</g>`).join('');
-  side=t?`<p class="sub">Tocca il punto dove va</p><div class="big">${t}</div><div id="f"></div>`:`<p class="q">Tutti e 6 posizionati.</p><p class="sub">V1 e V2: 4° spazio ai lati dello sterno. V4: 5° spazio emiclaveare sx. V3 a metà. V5 e V6 alla stessa altezza di V4, sulle linee ascellari anteriore e media.</p><button class="go" id="rs">Rifai</button>`;
- }
- st.innerHTML=`<h2>Posiziona gli elettrodi</h2>${tabs}<div class="body-wrap" style="margin-top:14px"><div class="fig">${bodySvg(spots)}</div><div>${side}</div></div>`;
+ const tabs=`<div class="row"><button class="chip" data-e="limb" aria-pressed="${ecgMode==='limb'}">4 periferici (GI-RO-NE-VE)</button><button class="chip" data-e="prec" aria-pressed="${ecgMode==='prec'}">6 precordiali (V1–V6)</button></div>`;
+ let fig,side;
+ if(ecgMode==='limb'){const t=LIMB.find(l=>l.id===limbT[0]);fig=limbSvg();
+  side=t?`<p class="sub">Tocca il cerchio tratteggiato dove va questo elettrodo.</p><div class="row" style="gap:14px"><span class="swatch" style="background:${t.c};width:56px;height:56px;display:inline-block"></span><div class="big" style="font-size:40px">${t.n}</div></div><p class="sub" style="margin-top:10px">${4-limbT.length} di 4 posizionati</p><div id="f"></div>`
+   :`<p class="q">Tutti e 4 al posto giusto.</p><p class="sub">GI-RO-NE-VE: Giallo braccio sinistro, Rosso braccio destro, Nero gamba destra, Verde gamba sinistra. Si parte dal braccio sinistro e si gira in senso orario.</p><button class="go" id="rs">Rifai</button>`;}
+ else{const t=precT[0];fig=chestSvg();const d=PREC.find(p=>p[0]===t);
+  side=t?`<p class="sub">Tocca il punto dove va</p><div class="big">${t}</div><p class="sub" style="margin-top:10px">${6-precT.length} di 6 posizionati</p><div id="f"></div>`
+   :`<p class="q">Tutti e 6 al posto giusto.</p><p class="sub">V1 e V2 nel 4° spazio ai lati dello sterno. V4 nel 5° spazio sulla emiclaveare sinistra. V3 a metà tra V2 e V4. V5 e V6 alla stessa altezza di V4, sulle linee ascellare anteriore e media.</p><button class="go" id="rs">Rifai</button>`;}
+ st.innerHTML=`<h2>Posiziona gli elettrodi</h2>${tabs}<div class="body-wrap" style="margin-top:14px"><div class="fig">${fig}</div><div>${side}</div></div>`;
  st.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ecgMode=b.dataset.e;R.ecg()});
  const rs=$('#rs');if(rs)rs.onclick=R.ecg;
- st.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel=b.dataset.c;ecgShow()});
- const act=g=>{if(ecgMode==='limb'){if(!sel){$('#f').innerHTML='<div class="fb show">Prima scegli un colore.</div>';return}for(const k in placed)if(placed[k]===sel)delete placed[k];placed[g.dataset.s]=sel;sel=null;ecgShow()}
-  else{const t=precT[0];if(!t)return;const good=g.dataset.p===t;score(good);if(good){placed[t]=1;precT.shift();ecgShow();if(precT.length)$('#f').innerHTML=fb(true,t+' al posto giusto.')}else $('#f').innerHTML=fb(false,'Non è '+t+'. Riprova.')}};
+ const act=g=>{
+  if(ecgMode==='limb'){const t=limbT[0];if(!t||placed[g.dataset.s])return;const good=g.dataset.s===t;score(good);const L=LIMB.find(l=>l.id===t);
+   if(good){placed[t]=1;limbT.shift();ecgShow();if(limbT.length)$('#f').innerHTML=fb(true,`${L.n} → ${L.lab.toLowerCase()}. Esatto.`)}
+   else $('#f').innerHTML=fb(false,`Il ${L.n} va ${L.id[1]==='a'?'sul':'sulla'} ${L.lab.toLowerCase()}. Ricorda GI-RO-NE-VE in senso orario dal braccio sinistro. Tocca il punto giusto.`)}
+  else{const t=precT[0];if(!t||placed[g.dataset.p])return;const good=g.dataset.p===t;score(good);const d=PREC.find(p=>p[0]===t);
+   if(good){placed[t]=1;precT.shift();ecgShow();if(precT.length)$('#f').innerHTML=fb(true,`${t}: ${d[3]}.`)}
+   else $('#f').innerHTML=fb(false,`${t} va: ${d[3]}. Riprova.`)}};
  st.querySelectorAll('.spot').forEach(g=>{g.onclick=()=>act(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(g)}}});
- const ck=$('#chk');if(ck)ck.onclick=()=>{let n=0;LIMB.forEach(l=>{if(placed[l.id]===l.id)n++});const g=n===4;score(g);$('#f').innerHTML=fb(g,g?'GI-RO-NE-VE perfetto.':`${n} su 4 giusti. Ricorda: Giallo braccio sx, Rosso braccio dx, Nero gamba dx, Verde gamba sx (giri in senso orario partendo dal braccio sinistro).`)};
 }
 
 R.alert=()=>{

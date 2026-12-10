@@ -29,6 +29,12 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "OSS Quiz" it.rik.ossquiz --web-dir www
           npx cap add android
+      - name: Niente contenuto sotto la barra di stato
+        run: |
+          cd build-android/android/app/src/main/res/values
+          sed -i 's#</style>#    <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>\n    </style>#' styles.xml
+          sed -i 's#<resources>#<resources xmlns:tools="http://schemas.android.com/tools">#' styles.xml
+          cat styles.xml
       - name: Icona dell'app
         run: |
           cd build-android/android/app/src/main/res
