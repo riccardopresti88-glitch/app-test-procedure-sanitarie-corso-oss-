@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1c2b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Allenamento Procedure Sanitarie OSS</title>
+<meta name="claude:search" content="Un'app di allenamento per l'esame di procedure sanitarie del corso OSS. Si risponde a quiz a scelta multipla, vero o falso, si posizionano gli elettrodi dell'ECG su una sagoma, si decide se un parametro vitale è normale o da segnalare, si ordinano sintomi e interventi nelle fasi della febbre e si ripassano flashcard. Aspetto da scheda clinica bianca con accenti rosso e blu.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinico, chiaro, incoraggiante: una scheda di reparto che ti interroga
+   IDEA la cartella clinica / il monitor multiparametrico del reparto
+   PICTURE la sagoma del paziente con gli elettrodi, la traccia ECG nella testata
+   COLOUR bianco ospedale, inchiostro blu notte, rosso ECG come accento, blu divisa come supporto
+   TYPE Archivo 800 per i titoli, Atkinson Hyperlegible per il testo; LAYOUT testata, schede-modalità, area di gioco a colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1419);--panel:light-dark(#f2f6f9,#16202a);--ink:light-dark(#0f1c2b,#e8eef4);--mut:light-dark(#566577,#9fb0c2);--red:light-dark(#d7263d,#ff5a6e);--blue:light-dark(#1f5f99,#6fb0ea);--ok:light-dark(#1d7a4c,#5fd39a);--line:light-dark(#d9e2ea,#26333f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg);padding:26px 0 0;overflow:hidden}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+.top p{margin:8px 0 0;color:light-dark(#c9d6e3,#3a4a5a);max-width:60ch}
+.trace{display:block;width:100%;height:70px;margin-top:14px}
+.trace path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.5s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:10px}
+.stats b{font-family:Archivo;font-size:20px;color:var(--red)}
+</style>
+<header class="top"><div class="wrap">
+<h1>Procedure sanitarie OSS: allenamento</h1>
+<p>Sei modi per ripassare tutto il programma d'esame: parametri vitali, HGT, febbre, ECG, provette, campioni e terapia.</p>
+<div class="stats"><span>Risposte giuste oggi: <b id="sOk">0</b></span><span>Sbagliate: <b id="sKo">0</b></span><span>Precisione: <b id="sPc">–</b></span></div>
+</div>
+<svg class="trace" viewBox="0 0 1400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H180 l10 -6 l10 6 H240 l8 8 l12 -44 l12 52 l8 -16 H330 l16 -10 l16 10 H520 l10 -6 l10 6 H580 l8 8 l12 -44 l12 52 l8 -16 H670 l16 -10 l16 10 H860 l10 -6 l10 6 H920 l8 8 l12 -44 l12 52 l8 -16 H1010 l16 -10 l16 10 H1200 l10 -6 l10 6 H1260 l8 8 l12 -44 l12 52 l8 -16 H1400"/></svg>
+</header>
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin:22px 0}
+.mode{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;text-align:left;min-height:64px}
+.mode b{display:block;font-family:Archivo;font-size:17px}
+.mode span{font-size:14px;color:var(--mut)}
+.mode[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
+</style>
+<main class="wrap">
+<nav class="modes" id="modes" aria-label="Modalità di allenamento"></nav>
+
+<style>
+.stage{border:2px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);margin-bottom:40px;min-height:360px}
+.stage h2{font-size:clamp(22px,3vw,28px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--bg)}
+.q{font-size:20px;font-weight:700;margin:14px 0}
+.tag{display:inline-block;font-size:13px;background:var(--panel);border-radius:6px;padding:2px 8px;color:var(--mut)}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;text-align:left;min-height:48px}
+.opt.good{border-color:var(--ok);background:light-dark(#e6f5ec,#123222)}
+.opt.bad{border-color:var(--red);background:light-dark(#fdecee,#3a1419)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--panel);display:none}
+.fb.show{display:block}
+.fb b.y{color:var(--ok)}.fb b.n{color:var(--red)}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;min-height:48px;margin-top:14px}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px}
+.bar{height:6px;background:var(--panel);border-radius:3px;margin:8px 0 2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+</style>
+<section class="stage" id="stage" aria-live="polite"></section>
+</main>
+
+<style>
+.body-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:20px;align-items:start}
+@media(max-width:640px){.body-wrap{grid-template-columns:1fr}}
+.fig svg{width:100%;height:auto;max-height:480px;display:block}
+.spot{cursor:pointer}
+.spot circle{stroke:var(--ink);stroke-width:2;fill:var(--bg)}
+.spot:hover circle,.spot:focus circle{stroke:var(--blue);stroke-width:4}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid var(--line)}
+.swatch[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--blue)}
+.big{font-family:Archivo;font-size:clamp(40px,8vw,64px);font-weight:800;color:var(--blue);line-height:1}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.col{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:120px;text-align:left;background:var(--bg)}
+.col h3{font-size:16px;margin-bottom:6px}
+.col .chip{display:block;width:100%;text-align:left;margin-top:6px;border-radius:8px}
+.card{perspective:1000px;min-height:220px;margin:14px 0}
+.card-in{border:2px solid var(--line);border-radius:14px;padding:22px;min-height:220px;display:grid;place-items:center;text-align:center;background:var(--panel);font-size:20px}
+.card-in.back{background:var(--bg);border-color:var(--blue);font-size:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin-top:12px}
+.pair .opts{gap:6px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ok=0,ko=0;
+try{const d=JSON.parse(localStorage.getItem('ossStats')||'{}');if(d.day===new Date().toDateString()){ok=d.ok||0;ko=d.ko||0}}catch(e){}
+const score=g=>{g?ok++:ko++;$('#sOk').textContent=ok;$('#sKo').textContent=ko;$('#sPc').textContent=Math.round(ok/(ok+ko)*100)+'%';try{localStorage.setItem('ossStats',JSON.stringify({day:new Date().toDateString(),ok,ko}))}catch(e){}};
+score.init=()=>{$('#sOk').textContent=ok;$('#sKo').textContent=ko;$('#sPc').textContent=ok+ko?Math.round(ok/(ok+ko)*100)+'%':'–'};score.init();
+
+const T={card:'Cuore e PAO/FC',resp:'Respiro, FR, SpO2',hgt:'HGT',tc:'Febbre e TC',ecg:'ECG',prov:'Provette',camp:'Campioni',th:'Terapia'};
+const Q=[
+['card','Cosa avviene durante la sistole?',['Il cuore si contrae e spinge il sangue nei vasi','Il cuore si rilassa e si riempie','Il sangue si ossigena nei polmoni','Il sangue torna al cuore dalle vene'],0,'Sistole = contrazione = pressione massima. Diastole = rilassamento = pressione minima.'],
+['card','Quante camere ha il cuore?',['2','3','4','6'],2,'2 atri e 2 ventricoli.'],
+['card','Le arterie portano il sangue…',['dai tessuti al cuore','dal cuore ai tessuti','solo ai polmoni','solo al cervello'],1,'Le vene invece riportano il sangue al cuore.'],
+['card','Chi trasporta l\'ossigeno nel sangue?',['Globuli bianchi','Piastrine','Globuli rossi con l\'emoglobina','Plasma'],2,'Le piastrine servono alla coagulazione, i globuli bianchi alla difesa.'],
+['card','Qual è la volemia di un adulto?',['1 litro','3 litri','5 litri','8 litri'],2,'Circa 5 litri di sangue circolante.'],
+['card','Con la PAO auscultatoria, il primo tono che senti corrisponde a…',['Diastolica','Sistolica','Frequenza cardiaca','Pressione media'],1,'Primo tono = sistolica; scomparsa del suono = diastolica.'],
+['card','Su quale arteria appoggi il fonendoscopio per la PAO?',['Radiale','Carotide','Brachiale','Femorale'],2,'Arteria brachiale, alla piega del gomito.'],
+['card','Su quale braccio NON misuri la PAO?',['Il braccio dominante','Il braccio con la fistola per dialisi','Il braccio sinistro','Il braccio con l\'orologio'],1,'Esclusi anche: flebo, ferite/ustioni, plegia/paresi, mastectomia da quel lato.'],
+['card','Prima della PAO, il paziente dovrebbe stare seduto da circa…',['30 secondi','5 minuti','20 minuti','1 ora'],1,'Circa 5 minuti di riposo.'],
+['card','Valore normale della FC nell\'adulto (dalle slide):',['40-60','65-85','90-120','120-160'],1,'Tachicardia > 100, bradicardia < 60.'],
+['card','Dove si rileva il polso apicale?',['Polso radiale','4°-5° spazio intercostale, linea emiclaveare sinistra','Collo','Inguine'],1,'Si ausculta col fonendoscopio.'],
+['card','Una PAO di 150/95 mmHg è…',['Normale','Ipotensione','Ipertensione','Alta normale'],2,'Ipertensione: > 140 / > 90.'],
+['resp','Quale struttura è l\'incrocio tra vie aeree e vie digerenti?',['Laringe','Esofago','Faringe','Trachea'],2,'La faringe. L\'epiglottide protegge la laringe quando deglutiamo.'],
+['resp','Il muscolo principale della respirazione è…',['Il diaframma','Il cuore','Il pettorale','Lo sternocleidomastoideo'],0,'Contraendosi abbassa e fa entrare l\'aria.'],
+['resp','Dove avviene lo scambio dei gas?',['Bronchi','Trachea','Alveoli','Laringe'],2,'Negli alveoli l\'O2 passa nel sangue e la CO2 esce.'],
+['resp','Range normale della FR nell\'adulto:',['8-10 atti/min','12-20 atti/min','20-30 atti/min','30-40 atti/min'],1,'Tachipnea > 20, bradipnea < 12.'],
+['resp','L\'apnea è l\'assenza di respiro per più di…',['5 secondi','15 secondi','60 secondi','3 minuti'],1,'Più di 15 secondi.'],
+['resp','Perché la FR si conta senza farlo notare?',['Per fare prima','Perché chi sa di essere osservato cambia il respiro','Perché non serve il consenso','Perché lo dice il medico'],1,'Si finge di contare il polso e intanto si contano i respiri per 1 minuto.'],
+['resp','SpO2 da segnalare (alert) in aria ambiente:',['< 95%','< 99%','< 80%','> 96%'],0,'Normale 96-100%.'],
+['resp','Quale di questi rende la SpO2 non attendibile?',['Paziente seduto','Smalto sulle unghie','Mano calda','Dito pulito'],1,'Anche mani fredde, edema, movimenti, fretta.'],
+['hgt','Ipoglicemia significa glicemia…',['< 70 mg/dL','< 100 mg/dL','> 126 mg/dL','< 140 mg/dL'],0,'Va avvisato subito l\'infermiere.'],
+['hgt','Dove butti il pungidito usato?',['Nel cestino','Nel contenitore per taglienti','Nei rifiuti organici','Lo riusi'],1,'Sempre nel contenitore rigido per taglienti.'],
+['hgt','Cosa aiuta a far uscire la goccia di sangue capillare?',['Mani fredde','Braccio alzato','Mani calde e braccio in basso','Spremere fortissimo'],2,'Anche massaggiare dalla base verso la punta e pungere il lato del polpastrello.'],
+['hgt','Cosa controlli sulle strisce reattive prima dell\'uso?',['Il colore','La scadenza','Il peso','Il nome del paziente'],1,'Strisce scadute danno valori sbagliati.'],
+['hgt','Glicemia normale a digiuno in un NON diabetico:',['< 99 mg/dL','< 160 mg/dL','70-200 mg/dL','> 126 mg/dL'],0,'Nel diabetico a digiuno: 70-130.'],
+['tc','Il centro che regola la temperatura corporea è…',['Il cuore','L\'ipotalamo','Il fegato','La tiroide'],1,'Bilancia termogenesi e termodispersione.'],
+['tc','Range normale della TC ascellare:',['34-35 °C','35,5-37,0 °C','37,5-38,5 °C','36,5-39 °C'],1,'Orale 36,0-37,6; rettale 34,4-37,8.'],
+['tc','Si parla di iperpiressia quando la TC supera…',['37,5 °C','38 °C','39 °C','40 °C'],3,'Febbre alta > 38,2 °C.'],
+['tc','In quale fase della febbre il paziente ha i brividi?',['Insorgenza','Acme','Defervescenza','Mai'],0,'Si coprono, ambiente caldo, bevande calde.'],
+['tc','In defervescenza cosa fai?',['Copri con più coperte','Asciughi e cambi la biancheria, fai bere','Fai il bagno freddo','Niente'],1,'Sudorazione profusa: rischio di disidratazione e di calo di pressione.'],
+['tc','Ipotermia: TC sotto…',['36 °C','35 °C','37 °C','34,4 °C'],1,'Si riscalda gradualmente e si avvisa l\'infermiere.'],
+['tc','Febbre che non torna mai normale e oscilla più di 1 °C:',['Continua','Remittente','Intermittente','Ricorrente'],1,'Continua = oscilla meno di 1 °C.'],
+['ecg','Chi interpreta l\'ECG?',['L\'OSS','Il medico','Il paziente','Il tecnico di laboratorio'],1,'L\'OSS collabora all\'esecuzione.'],
+['ecg','L\'elettrodo GIALLO va…',['Braccio destro','Braccio sinistro','Gamba destra','Gamba sinistra'],1,'GI-RO-NE-VE: giallo braccio sx, rosso braccio dx, nero gamba dx, verde gamba sx.'],
+['ecg','L\'elettrodo NERO va…',['Gamba destra','Gamba sinistra','Braccio destro','Petto'],0,'Nero = gamba destra.'],
+['ecg','Velocità standard della carta ECG:',['10 mm/sec','25 mm/sec','50 mm/sec','100 mm/sec'],1,'Ampiezza 10 mm/mV.'],
+['ecg','Perché la stanza dell\'ECG deve essere calda?',['Per comodità del medico','Il freddo fa tremare e disturba il tracciato','Per asciugare il gel','Non serve'],1,'Anche privacy e niente oggetti metallici addosso.'],
+['ecg','Dove va V1?',['4° spazio intercostale a destra dello sterno','5° spazio sulla linea ascellare media','Sotto la clavicola','Sopra l\'ombelico'],0,'V2 è nello stesso spazio ma a sinistra dello sterno.'],
+['prov','Come tieni la provetta per etichettarla?',['Tappo a destra','Tappo a sinistra','In verticale','Non importa'],1,'Etichetta parallela, in linea con quella esistente, lasciando una finestra per vedere il contenuto.'],
+['prov','Quali esami vanno conservati a 0-4 °C?',['Emocromo','Ammoniemia ed emogasanalisi','Glicemia','Tutti'],1,'In contenitore refrigerato o con ghiaccio.'],
+['prov','I prelievi venosi a temperatura ambiente si consegnano entro…',['30 minuti','8 ore','24 ore','48 ore'],1,'Meglio il prima possibile.'],
+['prov','Il trasporto dall\'esterno (territorio) richiede…',['Solo il portaprovette','Triplo contenitore','Una busta','Una borsa frigo qualsiasi'],1,'Portaprovette + secondario + terziario.'],
+['prov','Com\'è la valigetta di trasporto?',['Morbida e aperta','Infrangibile, ermetica, contenuto riconoscibile, integra e pulita','Qualsiasi','Di cartone'],1,'Con chiusura che impedisce fuoriuscite.'],
+['camp','Per l\'urinocoltura si raccoglie…',['Il primo getto','Il mitto intermedio in contenitore sterile','Tutte le urine delle 24 h','L\'ultima goccia'],1,'Dopo aver lavato i genitali con acqua e sapone.'],
+['camp','Urine da catetere: quanto prima chiudi il CV col morsetto?',['5 minuti','Almeno 1 ora','12 ore','Non si chiude'],1,'Poi disinfetti, aspiri almeno 10 ml e riapri il CV.'],
+['camp','Coprocoltura con feci liquide: consegna entro…',['30 minuti','4 ore','24 ore','48 ore'],0,'Feci formate: entro 24 h a temperatura ambiente.'],
+['camp','Per l\'escreato il paziente deve…',['Sputare saliva','Sciacquare la bocca con sola acqua e tossire profondamente per far uscire il catarro','Lavarsi i denti col dentifricio','Mangiare prima'],1,'Al mattino a digiuno.'],
+['camp','Sangue occulto: quanti campioni?',['1','2','3','5'],2,'3 provette, frigo +4 °C max 48 h.'],
+['camp','Urine 24 h: cosa scrivi sull\'etichetta?',['Il colore','La quantità totale','Il peso del paziente','Niente'],1,'La prima urina del primo mattino si butta.'],
+['th','Il ruolo dell\'OSS nella terapia è…',['Somministrare tutto se serve','Aiutare nell\'assunzione della terapia non iniettiva prescritta e programmata, con supervisione','Decidere la terapia al bisogno','Valutare gli effetti del farmaco'],1,'Delibera provinciale 1643/2000 e DPCM 21/06/2025.'],
+['th','Chi prescrive i farmaci?',['L\'infermiere','Il medico','L\'OSS','Il farmacista'],1,'L\'infermiere garantisce la somministrazione sicura.'],
+['th','Come verifichi l\'identità del paziente?',['«È lei il signor Rossi?»','In modo attivo: «Come si chiama? Quando è nato?»','Guardando il letto','Chiedendo al vicino'],1,'Se hai dubbi ti fermi e chiedi all\'infermiere.'],
+['th','Un farmaco cade a terra. Cosa fai?',['Lo pulisci e lo dai','Non lo dai e avvisi l\'infermiere','Lo butti nel lavandino','Lo dai dopo'],1,'Mai somministrare un farmaco caduto.'],
+['th','Un collirio aperto dura…',['15 giorni','2 mesi','3 mesi','1 anno'],0,'Gocce e sciroppi 2 mesi, pomate 3 mesi, granulati 1 mese.'],
+['th','Paziente confuso che rifiuta la compressa:',['Gliela fai prendere per forza','Non forzi, non la lasci sul comodino, riferisci all\'infermiere e registri','La metti nel cibo di nascosto','La butti'],1,'Se è assopito e non risvegliabile: niente per bocca, avvisi subito l\'infermiere.'],
+['th','Posizione per la terapia orale:',['Supino','Seduto o semi-seduto','Prono','Sul fianco'],1,'Con un bicchiere d\'acqua.'],
+['th','Un paziente ipovedente chiede una tachipirina non prescritta:',['Gliela prepari','No: la terapia al bisogno non è dell\'OSS, riferisci','Gliene dai mezza','Chiedi al familiare'],1,'L\'OSS non decide farmaci.'],
+];
+const VF=[
+['Il cuore è formato da due camere: un atrio e un ventricolo.',0,'Sono 4: 2 atri e 2 ventricoli.'],
+['Le vene trasportano sempre sangue ricco di ossigeno.',0,'Di solito è povero di O2 (eccezione: vene polmonari).'],
+['Le arterie portano il sangue dal cuore verso i tessuti.',1,''],
+['I globuli rossi trasportano ossigeno grazie all\'emoglobina.',1,''],
+['I globuli bianchi sono responsabili della coagulazione.',0,'Sono le piastrine.'],
+['Il battito cardiaco è controllato dalla volontà.',0,'È involontario.'],
+['In caso di perdite dello strumento la diastolica risulta sovrastimata.',1,''],
+['La SpO2 si può rilevare anche sul lobo dell\'orecchio.',1,'Sedi: polpastrello, lobo, fronte.'],
+['L\'OSS può dire al paziente di sospendere un farmaco che gli dà fastidio.',0,'Riferisce all\'infermiere o al medico.'],
+['In RSA l\'OSS può distribuire i farmaci che l\'infermiere ha messo nel blister.',1,'Paziente stabile, sotto supervisione.'],
+['Se il paziente non ricorda se ha preso il farmaco, l\'OSS glielo ridà.',0,'Rischio di doppia dose: chiede all\'infermiere.'],
+['Il cerotto transdermico si può tagliare.',0,''],
+['Le compresse gastroresistenti si possono tritare liberamente.',0,'Solo su indicazione: si rovina il farmaco.'],
+['L\'urinocoltura si consegna entro 1 ora.',1,'Oppure frigo +4 °C.'],
+['La coprocoltura non deve essere contaminata da urina o acqua.',1,''],
+['Il citologico urinario usa la prima urina del mattino.',0,'Si butta la prima e si raccoglie la seconda.'],
+['I farmaci si prendono con le dita per metterli nel bicchierino.',0,'Si fanno cadere dal blister.'],
+['L\'iperpiressia è una TC superiore a 40 °C.',1,''],
+];
+const FC=[
+['Bradicardia','FC < 60 battiti/min'],['Tachicardia','FC > 100 battiti/min'],['Asistolia','Nessun battito'],
+['Bradipnea','FR < 12 atti/min'],['Tachipnea','FR > 20 atti/min'],['Apnea','Assenza di respiro > 15 secondi'],
+['Iperpiressia','TC > 40 °C'],['Febbre alta','TC > 38,2 °C'],['Ipotermia','TC < 35 °C'],
+['Ipoglicemia','Glicemia < 70 mg/dL: avvisa subito l\'infermiere'],['Iperglicemia (diabetico, digiuno)','> 126 mg/dL'],
+['Ipertensione','PAO > 140 / > 90 mmHg'],['Ipotensione','Sistolica < 90 mmHg'],['SpO2 normale','96-100% in aria ambiente; alert < 95%'],
+['Volemia','Sangue circolante: circa 5 litri'],['PAO = ?','Gittata cardiaca × resistenze vascolari periferiche'],
+['Le 7 G','Farmaco, paziente, dose, via, orario, registrazione, approccio'],
+['GI-RO-NE-VE','Giallo braccio sx, Rosso braccio dx, Nero gamba dx, Verde gamba sx'],
+['Farmaco (OMS)','Sostanza che modifica sistemi fisiologici o stati patologici a beneficio di chi la riceve'],
+['Prescrizione','Atto scritto: leggibile, datata, firmata'],
+['Frigo 0-4 °C','Ammoniemia ed emogasanalisi'],
+['Multidose aperti','Colliri 15 gg · gocce e sciroppi 2 mesi · pomate 3 mesi · granulati 1 mese'],
+];
+const PAR=[
+{n:'PAO sistolica',u:'mmHg',ok:[100,129],al:[[75,88,'ipotensione'],[145,185,'ipertensione']]},
+{n:'PAO diastolica',u:'mmHg',ok:[60,84],al:[[92,115,'ipertensione']]},
+{n:'FC adulto',u:'battiti/min',ok:[65,85],al:[[38,58,'bradicardia'],[102,145,'tachicardia']]},
+{n:'FR adulto',u:'atti/min',ok:[12,20],al:[[5,11,'bradipnea'],[22,36,'tachipnea']]},
+{n:'SpO2 in aria ambiente',u:'%',ok:[96,100],al:[[82,94,'desaturazione (< 95%)']]},
+{n:'Glicemia a digiuno, non diabetico',u:'mg/dL',ok:[72,97],al:[[40,68,'ipoglicemia'],[110,220,'iperglicemia']]},
+{n:'TC ascellare',u:'°C',ok:[35.6,36.9],al:[[38.3,40.6,'febbre alta (> 40 = iperpiressia)'],[32.5,34.8,'ipotermia']],d:1},
+];
+const FEB={ph:['Insorgenza','Acme febbrile','Defervescenza'],c:[['Brividi',0],['Pelle fredda e pallida',0],['Coprire con coperte',0],['Bevande calde',0],['Pelle calda e secca',1],['Viso arrossato e sete',1],['Impacchi freschi su fronte e polsi',1],['Togliere le coperte in eccesso',1],['Sudorazione profusa',2],['Cambiare biancheria e vestiti',2],['Rischio di calo di pressione',2],['Alzarsi piano: rischio cadute',2]]};
+const RESP=[['Naso','Filtra, riscalda e umidifica l\'aria'],['Laringe','Contiene le corde vocali, permette di parlare'],['Trachea','Canale che collega faringe e bronchi'],['Bronchi','Portano l\'aria ai polmoni, uno per polmone'],['Alveoli','Scambio dei gas tra aria e sangue'],['Diaframma','Muscolo principale della respirazione'],['Polmoni','Organo principale, diviso in lobi']];
+
+const M=[
+['quiz','Quiz','scelta multipla per argomento'],['vf','Vero o falso','risposte lampo'],
+['ecg','Elettrodi ECG','posizionali sulla sagoma'],['alert','Normale o alert?','parametri vitali'],
+['feb','Fasi della febbre','sintomi e interventi'],['resp','Abbina respiro','struttura e funzione'],
+['fc','Flashcard','definizioni da ricordare']];
+let cur='quiz';
+const nav=$('#modes');
+const drawNav=()=>{nav.innerHTML=M.map(m=>`<button class="mode" data-m="${m[0]}" aria-pressed="${m[0]===cur}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')};
+nav.onclick=e=>{const b=e.target.closest('.mode');if(!b)return;cur=b.dataset.m;drawNav();R[cur]()};
+const st=$('#stage');
+const fb=(g,t)=>`<div class="fb show"><b class="${g?'y':'n'}">${g?'Giusto.':'Sbagliato.'}</b> ${esc(t||'')}</div>`;
+
+const R={};
+let qTopic='all',qList=[],qi=0,qOk=0;
+R.quiz=()=>{qList=shuf(Q.filter(x=>qTopic==='all'||x[0]===qTopic)).slice(0,10);qi=0;qOk=0;qShow()};
+function qShow(){
+ const chips=`<div class="row">${[['all','Tutto'],...Object.entries(T)].map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${k===qTopic}">${v}</button>`).join('')}</div>`;
+ if(qi>=qList.length){st.innerHTML=`<h2>Quiz</h2>${chips}<p class="q">Hai fatto ${qOk} su ${qList.length}.</p><p class="sub">${qOk>=8?'Pronto per l\'esame su questo argomento.':qOk>=6?'Ci sei quasi: rileggi le spiegazioni sbagliate.':'Ripassa la sezione nella dispensa e riprova.'}</p><button class="go" id="again">Altre 10 domande</button>`;$('#again').onclick=R.quiz;bindChips();return}
+ const x=qList[qi],ord=shuf(x[2].map((t,i)=>[t,i]));
+ st.innerHTML=`<h2>Quiz</h2>${chips}<div class="bar"><i style="width:${qi/qList.length*100}%"></i></div><span class="tag">${T[x[0]]} · ${qi+1}/${qList.length}</span><p class="q">${esc(x[1])}</p><div class="opts">${ord.map(o=>`<button class="opt" data-i="${o[1]}">${esc(o[0])}</button>`).join('')}</div><div id="f"></div>`;
+ bindChips();
+ st.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||st.querySelector('.opt.good'))return;const g=+b.dataset.i===x[3];score(g);if(g)qOk++;
+  st.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.i===x[3])o.classList.add('good');else if(o===b)o.classList.add('bad')});
+  $('#f').innerHTML=fb(g,x[4])+`<button class="go" id="nx">Avanti</button>`;$('#nx').onclick=()=>{qi++;qShow()};$('#nx').focus()};
+}
+function bindChips(){st.querySelectorAll('[data-t]').forEach(c=>c.onclick=()=>{qTopic=c.dataset.t;R.quiz()})}
+
+let vList=[],vi=0;
+R.vf=()=>{vList=shuf(VF);vi=0;vShow()};
+function vShow(){
+ if(vi>=vList.length){st.innerHTML=`<h2>Vero o falso</h2><p class="q">Finite tutte le ${vList.length} affermazioni.</p><button class="go" id="again">Ricomincia</button>`;$('#again').onclick=R.vf;return}
+ const x=vList[vi];
+ st.innerHTML=`<h2>Vero o falso</h2><div class="bar"><i style="width:${vi/vList.length*100}%"></i></div><span class="tag">${vi+1}/${vList.length}</span><p class="q">${esc(x[0])}</p><div class="row"><button class="go" data-v="1" style="background:var(--ok)">Vero</button><button class="go" data-v="0">Falso</button></div><div id="f"></div>`;
+ st.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if($('#f').innerHTML)return;const g=+b.dataset.v===x[1];score(g);$('#f').innerHTML=fb(g,(x[1]?'È vero. ':'È falso. ')+x[2])+`<button class="go" id="nx">Avanti</button>`;$('#nx').onclick=()=>{vi++;vShow()};$('#nx').focus()});
+}
+
+const LIMB=[{id:'ra',x:70,y:300,c:'#d7263d',n:'rosso'},{id:'la',x:330,y:300,c:'#f2c200',n:'giallo'},{id:'rl',x:160,y:560,c:'#111111',n:'nero'},{id:'ll',x:240,y:560,c:'#1d9a4a',n:'verde'}];
+const PREC=[['V1',188,190],['V2',212,190],['V3',232,203],['V4',252,216],['V5',276,216],['V6',298,216]];
+let ecgMode='limb',sel=null,placed={},precT=[];
+R.ecg=()=>{placed={};sel=null;precT=shuf(PREC.map(p=>p[0]));ecgShow()};
+function bodySvg(spots){return `<svg viewBox="0 0 400 600" role="img" aria-label="Sagoma del paziente vista di fronte">
+ <text x="20" y="30" font-size="15" fill="currentColor">destra del paziente</text><text x="380" y="30" font-size="15" fill="currentColor" text-anchor="end">sinistra del paziente</text>
+ <g fill="var(--panel)" stroke="var(--mut)" stroke-width="2"><circle cx="200" cy="80" r="38"/><path d="M135 130 Q200 115 265 130 L280 340 Q200 360 120 340 Z"/><path d="M135 135 L70 300 L88 306 L150 175"/><path d="M265 135 L330 300 L312 306 L250 175"/><path d="M140 340 L150 565 L175 565 L195 350"/><path d="M260 340 L250 565 L225 565 L205 350"/></g>
+ <line x1="200" y1="130" x2="200" y2="240" stroke="var(--mut)" stroke-width="3"/>
+ <g stroke="var(--mut)" stroke-width="1" fill="none" opacity=".6">${[160,178,196,214,232].map(y=>`<path d="M150 ${y} Q200 ${y+10} 250 ${y}"/>`).join('')}</g>
+ ${spots}</svg>`}
+function ecgShow(){
+ const tabs=`<div class="row"><button class="chip" data-e="limb" aria-pressed="${ecgMode==='limb'}">4 periferici</button><button class="chip" data-e="prec" aria-pressed="${ecgMode==='prec'}">6 precordiali</button></div>`;
+ let spots,side;
+ if(ecgMode==='limb'){
+  spots=LIMB.map(l=>`<g class="spot" tabindex="0" data-s="${l.id}"><circle cx="${l.x}" cy="${l.y}" r="20" ${placed[l.id]?`style="fill:${LIMB.find(k=>k.id===placed[l.id]).c}"`:''}/></g>`).join('');
+  const done=Object.keys(placed).length===4;
+  side=`<p class="sub">1. Scegli un colore. 2. Tocca il cerchio dove va.</p><div class="row">${LIMB.map(l=>`<button class="swatch" data-c="${l.id}" aria-label="${l.n}" aria-pressed="${sel===l.id}" style="background:${l.c}"></button>`).join('')}</div>${done?`<button class="go" id="chk">Controlla</button>`:''}<div id="f"></div><button class="ghost" id="rs" style="margin-top:12px">Ricomincia</button>`;
+ }else{
+  const t=precT[0];
+  spots=PREC.map(p=>`<g class="spot" tabindex="0" data-p="${p[0]}"><circle cx="${p[1]}" cy="${p[2]}" r="10" ${placed[p[0]]?'style="fill:var(--blue)"':''}/>${placed[p[0]]?`<text x="${p[1]}" y="${p[2]-14}" font-size="12" text-anchor="middle" fill="currentColor">${p[0]}</text>`:''}</g>`).join('');
+  side=t?`<p class="sub">Tocca il punto dove va</p><div class="big">${t}</div><div id="f"></div>`:`<p class="q">Tutti e 6 posizionati.</p><p class="sub">V1 e V2: 4° spazio ai lati dello sterno. V4: 5° spazio emiclaveare sx. V3 a metà. V5 e V6 alla stessa altezza di V4, sulle linee ascellari anteriore e media.</p><button class="go" id="rs">Rifai</button>`;
+ }
+ st.innerHTML=`<h2>Posiziona gli elettrodi</h2>${tabs}<div class="body-wrap" style="margin-top:14px"><div class="fig">${bodySvg(spots)}</div><div>${side}</div></div>`;
+ st.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ecgMode=b.dataset.e;R.ecg()});
+ const rs=$('#rs');if(rs)rs.onclick=R.ecg;
+ st.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel=b.dataset.c;ecgShow()});
+ const act=g=>{if(ecgMode==='limb'){if(!sel){$('#f').innerHTML='<div class="fb show">Prima scegli un colore.</div>';return}for(const k in placed)if(placed[k]===sel)delete placed[k];placed[g.dataset.s]=sel;sel=null;ecgShow()}
+  else{const t=precT[0];if(!t)return;const good=g.dataset.p===t;score(good);if(good){placed[t]=1;precT.shift();ecgShow();if(precT.length)$('#f').innerHTML=fb(true,t+' al posto giusto.')}else $('#f').innerHTML=fb(false,'Non è '+t+'. Riprova.')}};
+ st.querySelectorAll('.spot').forEach(g=>{g.onclick=()=>act(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(g)}}});
+ const ck=$('#chk');if(ck)ck.onclick=()=>{let n=0;LIMB.forEach(l=>{if(placed[l.id]===l.id)n++});const g=n===4;score(g);$('#f').innerHTML=fb(g,g?'GI-RO-NE-VE perfetto.':`${n} su 4 giusti. Ricorda: Giallo braccio sx, Rosso braccio dx, Nero gamba dx, Verde gamba sx (giri in senso orario partendo dal braccio sinistro).`)};
+}
+
+R.alert=()=>{
+ const p=PAR[Math.random()*PAR.length|0],isAl=Math.random()<.55;let v,lab='normale';
+ const rnd=(a,b)=>p.d?Math.round((a+Math.random()*(b-a))*10)/10:Math.round(a+Math.random()*(b-a));
+ if(isAl){const r=p.al[Math.random()*p.al.length|0];v=rnd(r[0],r[1]);lab=r[2]}else v=rnd(p.ok[0],p.ok[1]);
+ const vs=String(v).replace('.',',');
+ st.innerHTML=`<h2>Normale o alert?</h2><p class="sub">Un paziente adulto. Decidi se il valore va segnalato all'infermiere.</p><span class="tag">${p.n}</span><div class="big" style="margin:14px 0">${vs} <span style="font-size:22px">${p.u}</span></div><div class="row"><button class="go" data-a="0" style="background:var(--ok)">Normale</button><button class="go" data-a="1">Alert: segnalo</button></div><div id="f"></div>`;
+ st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if($('#f').innerHTML)return;const g=(+b.dataset.a===1)===isAl;score(g);
+  const rng=String(p.ok[0]).replace('.',',')+' – '+String(p.ok[1]).replace('.',',');
+  $('#f').innerHTML=fb(g,isAl?`È ${lab}: va registrato e riferito all'infermiere.`:`Valore normale (range esempio ${rng} ${p.u}).`)+`<button class="go" id="nx">Un altro</button>`;$('#nx').onclick=R.alert;$('#nx').focus()});
+};
+
+let fSel=null,fPl={};
+R.feb=()=>{fSel=null;fPl={};febShow()};
+function febShow(){
+ const left=FEB.c.map((c,i)=>i).filter(i=>fPl[i]===undefined);
+ st.innerHTML=`<h2>Fasi della febbre</h2><p class="sub">Tocca una carta, poi la fase giusta. Sintomi e interventi insieme.</p><div class="row">${left.map(i=>`<button class="chip" data-k="${i}" aria-pressed="${fSel===i}">${esc(FEB.c[i][0])}</button>`).join('')||'<span class="sub">Tutte sistemate.</span>'}</div>
+ <div class="cols">${FEB.ph.map((ph,j)=>`<button class="col" data-ph="${j}"><h3>${j+1}. ${ph}</h3>${FEB.c.map((c,i)=>fPl[i]===j?`<span class="chip" style="${c[1]===j?'':'border-color:var(--red)'}">${esc(c[0])}</span>`:'').join('')}</button>`).join('')}</div><div id="f"></div><button class="ghost" id="rs" style="margin-top:12px">Ricomincia</button>`;
+ st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{fSel=+b.dataset.k;febShow()});
+ st.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{if(fSel===null){$('#f').innerHTML='<div class="fb show">Prima scegli una carta.</div>';return}const j=+b.dataset.ph,g=FEB.c[fSel][1]===j;score(g);fPl[fSel]=j;const name=FEB.c[fSel][0];fSel=null;febShow();$('#f').innerHTML=fb(g,g?'':`«${name}» va in: ${FEB.ph[FEB.c.find(c=>c[0]===name)[1]]}.`)});
+ $('#rs').onclick=R.feb;
+}
+
+let rOrd=[],rDone={},rSel=null;
+R.resp=()=>{rOrd=shuf(RESP.map((r,i)=>i));rDone={};rSel=null;respShow()};
+function respShow(){
+ const n=Object.keys(rDone).length;
+ st.innerHTML=`<h2>Abbina struttura e funzione</h2><p class="sub">Tocca una struttura a sinistra, poi la sua funzione. ${n}/7 abbinate.</p><div class="pair"><div class="opts">${RESP.map((r,i)=>`<button class="opt ${rDone[i]?'good':''}" data-s="${i}" ${rSel===i?'style="border-color:var(--blue)"':''}>${r[0]}</button>`).join('')}</div><div class="opts">${rOrd.map(i=>`<button class="opt ${rDone[i]?'good':''}" data-f="${i}">${esc(RESP[i][1])}</button>`).join('')}</div></div><div id="f"></div>${n===7?'<button class="go" id="rs">Rifai</button>':''}`;
+ st.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(rDone[i])return;rSel=i;respShow()});
+ st.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const i=+b.dataset.f;if(rDone[i])return;if(rSel===null){$('#f').innerHTML='<div class="fb show">Prima tocca una struttura.</div>';return}const g=i===rSel;score(g);if(g)rDone[i]=1;const s=RESP[rSel][0];rSel=null;respShow();if(!g)$('#f').innerHTML=fb(false,`Non è la funzione di: ${s}.`)});
+ const rs=$('#rs');if(rs)rs.onclick=R.resp;
+}
+
+let fcL=[],fci=0,fcB=false;
+R.fc=()=>{fcL=shuf(FC);fci=0;fcB=false;fcShow()};
+function fcShow(){
+ const x=fcL[fci];
+ st.innerHTML=`<h2>Flashcard</h2><p class="sub">Prova a rispondere a voce, poi gira la carta. ${fci+1}/${fcL.length}</p><button class="card" id="cd" style="width:100%;border:0;background:none;padding:0"><div class="card-in ${fcB?'back':''}"><div>${fcB?esc(x[1]):`<b style="font-family:Archivo;font-size:26px">${esc(x[0])}</b><br><span class="sub">tocca per girare</span>`}</div></div></button><div class="row"><button class="ghost" id="pv">Precedente</button><button class="go" id="nx" style="margin-top:0">Successiva</button></div>`;
+ $('#cd').onclick=()=>{fcB=!fcB;fcShow()};
+ $('#nx').onclick=()=>{fci=(fci+1)%fcL.length;fcB=false;fcShow()};
+ $('#pv').onclick=()=>{fci=(fci-1+fcL.length)%fcL.length;fcB=false;fcShow()};
+}
+
+drawNav();R.quiz();
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
