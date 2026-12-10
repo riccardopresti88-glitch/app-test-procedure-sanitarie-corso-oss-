@@ -47,9 +47,10 @@ jobs:
           done
       - name: Firma sempre uguale e numero di versione crescente
         run: |
-          mkdir -p ~/.android
-          cp android-signing/oss-quiz.keystore ~/.android/debug.keystore
           cd build-android/android/app
+          KS="$GITHUB_WORKSPACE/android-signing/oss-quiz.keystore"
+          sed -i "0,/^android {/s##android {\n    signingConfigs {\n        debug {\n            storeFile file('$KS')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }#" build.gradle
+          head -30 build.gradle
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" build.gradle
           grep -n "versionCode\|versionName" build.gradle
@@ -59,6 +60,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../../OSS-Quiz.apk
+          keytool -printcert -jarfile ../../OSS-Quiz.apk | grep -m1 Owner
       - uses: actions/upload-artifact@v4
         with:
           name: android
