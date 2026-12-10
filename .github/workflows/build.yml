@@ -45,6 +45,14 @@ jobs:
             convert ../../../../../../icon-512.png -resize ${s}x${s} mipmap-$n/ic_launcher.png
             cp mipmap-$n/ic_launcher.png mipmap-$n/ic_launcher_round.png
           done
+      - name: Firma sempre uguale e numero di versione crescente
+        run: |
+          mkdir -p ~/.android
+          cp android-signing/oss-quiz.keystore ~/.android/debug.keystore
+          cd build-android/android/app
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" build.gradle
+          grep -n "versionCode\|versionName" build.gradle
       - name: Compila APK
         run: |
           cd build-android/android
